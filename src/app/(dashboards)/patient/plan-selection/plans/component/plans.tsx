@@ -240,11 +240,40 @@ export default function PlansPage() {
     );
   };
 
+  // Plan changes are blocked until a membership set to cancel is reactivated,
+  // and cancelling is blocked until a pending plan change is cancelled.
+  const getDisabledTooltip = (planName: string) => {
+    if (!currentMembership) return null;
+
+    const { currentPlanName, pendingPlanName } = currentMembership;
+
+    if (pendingPlanName && getButtonText(planName) === "Cancel") {
+      const change =
+        getButtonText(pendingPlanName) === "Cancel Upgrade"
+          ? "upgrade"
+          : "downgrade";
+      return `Please cancel your ${change} to ${pendingPlanName} first to cancel your ${currentPlanName} plan.`;
+    }
+
+    if (!currentMembership.cancelAtPeriodEnd) return null;
+
+    switch (getButtonText(planName)) {
+      case "Upgrade":
+        return `Please reactivate your ${currentPlanName} plan first to upgrade to ${planName}.`;
+      case "Downgrade":
+        return `Please reactivate your ${currentPlanName} plan first to downgrade to ${planName}.`;
+      default:
+        return null;
+    }
+  };
+
   const isButtonDisabled = (planName: string) => {
     if (isLoading) return true;
     if (loadingPlanId !== null) return true;
 
     if (!currentMembership) return false;
+
+    if (getDisabledTooltip(planName)) return true;
 
     const isCurrentPlan = currentMembership.currentPlanName === planName;
     const isPendingPlan = currentMembership.pendingPlanName === planName;
@@ -290,6 +319,8 @@ export default function PlansPage() {
               const buttonText = getButtonText(plan.name);
               const isLoadingThis = loadingPlanId === plan.name;
               const disabled = isButtonDisabled(plan.name);
+              const tooltip = getDisabledTooltip(plan.name);
+              const tooltipId = `plan-tooltip-${plan.id}`;
 
               return (
                 <div
@@ -360,15 +391,39 @@ export default function PlansPage() {
                   <div className="mt-8 h-px w-full bg-white/10" />
 
                   <div className="mt-8 flex justify-end">
-                    <CustomButton
-                      text={buttonText}
-                      style="theme"
-                      textSize={14}
-                      className="w-full whitespace-nowrap sm:w-auto sm:min-w-[163.5px]"
-                      loading={isLoadingThis}
-                      disabled={disabled}
-                      handleOnClick={() => handleButtonClick(plan.name)}
-                    />
+                    {/* Disabled buttons can't take focus, so the wrapper does
+                        to keep the tooltip reachable by keyboard and tap. */}
+                    <div
+                      className={`group/tooltip relative w-full rounded-[100px] sm:w-auto ${
+                        tooltip ? "cursor-not-allowed" : ""
+                      }`}
+                      tabIndex={tooltip ? 0 : undefined}
+                      role={tooltip ? "group" : undefined}
+                      aria-label={tooltip ? `${buttonText} ${plan.name}` : undefined}
+                      aria-describedby={tooltip ? tooltipId : undefined}
+                    >
+                      <CustomButton
+                        text={buttonText}
+                        style="theme"
+                        textSize={14}
+                        className={`w-full whitespace-nowrap sm:w-auto sm:min-w-[163.5px] ${
+                          tooltip ? "pointer-events-none" : ""
+                        }`}
+                        loading={isLoadingThis}
+                        disabled={disabled}
+                        handleOnClick={() => handleButtonClick(plan.name)}
+                      />
+
+                      {tooltip && (
+                        <span
+                          id={tooltipId}
+                          role="tooltip"
+                          className="pointer-events-none invisible absolute bottom-full right-0 z-20 mb-2 w-64 max-w-full rounded-lg border border-white/15 bg-[#1c1814] px-4 py-2.5 text-center font-gillSans text-sm leading-5 text-[var(--wt-name)] opacity-0 shadow-lg transition-opacity group-hover/tooltip:visible group-hover/tooltip:opacity-100 group-focus/tooltip:visible group-focus/tooltip:opacity-100 sm:max-w-none"
+                        >
+                          {tooltip}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
               );
