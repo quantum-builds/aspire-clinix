@@ -54,6 +54,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (currentMembership.pendingPlanId) {
+      return NextResponse.json(
+        createResponse(
+          false,
+          "Cancel your pending plan change before cancelling your membership.",
+          null,
+        ),
+        { status: 400 },
+      );
+    }
+
     const subscription = await stripe.subscriptions.retrieve(
       currentMembership.stripeSubscriptionId,
     );
