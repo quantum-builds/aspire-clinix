@@ -591,3 +591,80 @@ enum WellnessAppointmentType {
   SINGLE_APPOINTMENT
   
 }
+
+// ─── QR Codes ─────────────────────────────────────────────────────────────
+// A printed QR encodes a fixed URL (/go/{slug}). The destination can change
+// over time; every change creates a new QrDestination version so scans stay
+// attributed to the exact URL they were sent to.
+
+enum QrCodeStatus {
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+
+model QrCode {
+  id                   String          @id @default(cuid())
+  name                 String          @db.VarChar(100)
+  slug                 String          @unique @db.VarChar(50) // immutable, printed in the QR
+  status               QrCodeStatus    @default(ACTIVE)
+  currentDestinationId String?         @unique
+  currentDestination   QrDestination?  @relation("CurrentDestination", fields: [currentDestinationId], references: [id])
+  pngKey               String          // S3 key
+  scanCount            Int             @default(0)
+  uniqueCount          Int             @default(0)
+  lastScannedAt        DateTime?
+  createdById          String?
+  updatedById          String?
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+  archivedAt           DateTime?
+  scans                QrScan[]
+  destinations         QrDestination[] @relation("QrCodeDestinations")
+
+  @@index([status])
+}
+
+model QrDestination {
+  id          String    @id @default(cuid())
+  qrCodeId    String
+  qrCode      QrCode    @relation("QrCodeDestinations", fields: [qrCodeId], references: [id], onDelete: Cascade)
+  currentFor  QrCode?   @relation("CurrentDestination")
+  url         String    @db.VarChar(2048)
+  label       String?   @db.VarChar(100)
+  addUtm      Boolean   @default(true)
+  utmSource   String    @default("qr") @db.VarChar(100)
+  utmMedium   String    @default("offline") @db.VarChar(100)
+  utmCampaign String?   @db.VarChar(100)
+  version     Int
+  activeFrom  DateTime  @default(now())
+  activeTo    DateTime?
+  scanCount   Int       @default(0)
+  uniqueCount Int       @default(0)
+  createdById String?
+  createdAt   DateTime  @default(now())
+  scans       QrScan[]
+
+  @@unique([qrCodeId, version])
+  @@index([qrCodeId, activeFrom])
+}
+
+model QrScan {
+  id            String        @id @default(cuid())
+  qrCodeId      String
+  qrCode        QrCode        @relation(fields: [qrCodeId], references: [id], onDelete: Cascade)
+  destinationId String
+  destination   QrDestination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  scannedAt     DateTime      @default(now())
+  isRepeat      Boolean       @default(false)
+  device        String?       @db.VarChar(20)
+  os            String?       @db.VarChar(20)
+  country       String?       @db.VarChar(10)
+  userAgent     String?       @db.VarChar(512)
+  referrer      String?       @db.VarChar(512)
+  ipHash        String?       @db.VarChar(64)
+
+  @@index([qrCodeId, scannedAt])
+  @@index([qrCodeId, ipHash, scannedAt])
+  @@index([destinationId, scannedAt])
+}

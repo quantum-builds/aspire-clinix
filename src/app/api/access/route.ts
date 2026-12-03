@@ -5,22 +5,14 @@ import {
   safeEqual,
   isAccessGateEnabled,
 } from "@/lib/planAccess";
+import { createRateLimiter } from "@/lib/rateLimit";
 
 // Simple in-memory rate limit: 5 attempts per minute per IP.
 // On serverless hosting (e.g. Vercel) use Upstash Ratelimit instead.
-const attempts = new Map<string, { count: number; resetAt: number }>();
-const LIMIT = 5;
-const WINDOW_MS = 60_000;
+const accessLimiter = createRateLimiter({ limit: 5, windowMs: 60_000 });
 
 function isLimited(ip: string) {
-  const now = Date.now();
-  const entry = attempts.get(ip);
-  if (!entry || entry.resetAt < now) {
-    attempts.set(ip, { count: 1, resetAt: now + WINDOW_MS });
-    return false;
-  }
-  entry.count += 1;
-  return entry.count > LIMIT;
+  return accessLimiter.isLimited(ip);
 }
 
 export async function POST(req: NextRequest) {
