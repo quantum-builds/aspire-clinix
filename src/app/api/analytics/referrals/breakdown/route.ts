@@ -4,7 +4,6 @@ import { createResponse } from "@/utils/createResponse";
 import { toTitleCase } from "@/utils/formatWords";
 import {
   CallStatus,
-  DentistResponseStatus,
   Prisma,
   ReferralRequestStatus,
 } from "@prisma/client";
@@ -55,15 +54,17 @@ import { NextRequest, NextResponse } from "next/server";
  *                   - status: "UNASSIGNED"
  *                     count: 8
  *                 funnel:
- *                   - stage: "Received"
- *                     count: 50
- *                   - stage: "Assigned"
- *                     count: 40
- *                   - stage: "Accepted"
- *                     count: 32
- *                   - stage: "Patient confirmed"
- *                     count: 25
- *                   - stage: "Appointment booked"
+ *                   - stage: "UNASSIGNED"
+ *                     count: 8
+ *                   - stage: "ACCEPTED"
+ *                     count: 7
+ *                   - stage: "PENDING_REVIEW"
+ *                     count: 5
+ *                   - stage: "REJECTED_BY_DENTIST"
+ *                     count: 2
+ *                   - stage: "REJECTED_BY_PATIENT"
+ *                     count: 1
+ *                   - stage: "ASSIGNED"
  *                     count: 21
  *                 specialty:
  *                   - specialty: "Orthodontics"
@@ -146,9 +147,6 @@ export async function GET(req: NextRequest) {
         referralRequest: {
           select: {
             requestStatus: true,
-            dentistResponseStatus: true,
-            assignedDentistId: true,
-            appointmentId: true,
           },
         },
       },
@@ -169,8 +167,11 @@ export async function GET(req: NextRequest) {
 
     let assigned = 0;
     let accepted = 0;
-    let patientConfirmed = 0;
-    let appointmentBooked = 0;
+    let reject_by_dentist = 0;
+    let rejected_by_patient = 0;
+    let unassigned=0;
+    let pending = 0;
+  
 
     for (const referral of referrals) {
       const callStatus = referral.callStatus ?? "NOT_SET";
@@ -184,9 +185,7 @@ export async function GET(req: NextRequest) {
       specialtyCounts[specialtyLabel] =
         (specialtyCounts[specialtyLabel] ?? 0) + 1;
 
-      if (referral.callStatus === CallStatus.CONFIRM) {
-        patientConfirmed += 1;
-      }
+     
 
       const request = referral.referralRequest;
 
@@ -194,14 +193,31 @@ export async function GET(req: NextRequest) {
 
       statusCounts[request.requestStatus] += 1;
 
-      if (request.assignedDentistId) assigned += 1;
-
-      if (request.dentistResponseStatus === DentistResponseStatus.ACCEPTED) {
-        accepted += 1;
+      if (request.requestStatus === ReferralRequestStatus.ASSIGNED) {
+        assigned += 1;
       }
 
-      if (request.appointmentId) appointmentBooked += 1;
+      if (request.requestStatus === ReferralRequestStatus.REJECTED_BY_DENTIST) {
+        reject_by_dentist += 1;
+      }
+
+      if (request.requestStatus === ReferralRequestStatus.REJECTED_BY_PATIENT) {
+        rejected_by_patient += 1;
+      }
+
+      if (request.requestStatus === ReferralRequestStatus.UNASSIGNED) {
+        unassigned += 1;
+      }
+
+      if (request.requestStatus === ReferralRequestStatus.ACCEPTED) {
+        accepted += 1;
+      }
+      if (request.requestStatus === ReferralRequestStatus.PENDING_REVIEW) {
+        pending += 1;
+      }
     }
+
+   
 
     return NextResponse.json(
       createResponse(true, "Referral breakdown fetched successfully.", {
@@ -210,12 +226,20 @@ export async function GET(req: NextRequest) {
           count,
         })),
 
+        // One entry per status; the chart groups them into its bars.
         funnel: [
-          { stage: "Received", count: referrals.length },
-          { stage: "Assigned", count: assigned },
-          { stage: "Accepted", count: accepted },
-          { stage: "Patient confirmed", count: patientConfirmed },
-          { stage: "Appointment booked", count: appointmentBooked },
+          { stage: ReferralRequestStatus.UNASSIGNED, count: unassigned },
+          { stage: ReferralRequestStatus.ACCEPTED, count: accepted },
+          { stage: ReferralRequestStatus.PENDING_REVIEW, count: pending },
+          {
+            stage: ReferralRequestStatus.REJECTED_BY_DENTIST,
+            count: reject_by_dentist,
+          },
+          {
+            stage: ReferralRequestStatus.REJECTED_BY_PATIENT,
+            count: rejected_by_patient,
+          },
+          { stage: ReferralRequestStatus.ASSIGNED, count: assigned },
         ],
 
         specialty: Object.entries(specialtyCounts)

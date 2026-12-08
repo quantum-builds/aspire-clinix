@@ -189,6 +189,8 @@ export default async function ReferralRequest(props: {
       <PageTopBar
         showSearch={true}
         showFilters={true}
+        restrictAfterToToday={true}
+        restrictBeforeFromToday={true}
         pageHeading="Referral Request"
         statusOptions={[
           {

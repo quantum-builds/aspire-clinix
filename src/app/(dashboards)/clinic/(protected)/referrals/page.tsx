@@ -37,6 +37,8 @@ export default async function ReferralHistory(props: {
         pageHeading="Referrals"
         showSearch={true}
         showFilters={true}
+        restrictAfterToToday={true}
+        restrictBeforeFromToday={true}
         statusOptions={[
           {
             value: ReferralRequestStatus.ASSIGNED,

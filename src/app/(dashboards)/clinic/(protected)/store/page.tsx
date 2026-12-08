@@ -119,6 +119,8 @@ export default async function Store(props: {
       <PageTopBar
         pageHeading="Aspire Store"
         showFilters={true}
+        restrictAfterToToday={true}
+        restrictBeforeFromToday={true}
         showSearch={true}
         statusOptions={[]}
       />

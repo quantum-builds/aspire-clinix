@@ -112,6 +112,8 @@ export default async function ReferralRequestDetail({
     <div className="w-full min-h-screen flex flex-col gap-5">
       <PageTopBar
         showFilters={true}
+        restrictAfterToToday={true}
+        restrictBeforeFromToday={true}
         showSearch={true}
         showBackBtn={true}
         statusOptions={[]}

@@ -11,7 +11,8 @@ import Image from "next/image";
 import { CalenderInputIconV2, DeleteIconV2 } from "@/assets";
 import { useRouter } from "next/navigation";
 import { TReferralRequest } from "@/types/referral-request";
-import { ReferralRequestStatus, CallStatus } from "@prisma/client";
+import { ReferralRequestStatus } from "@prisma/client";
+import { getStatusColor } from "@/app/(dashboards)/components/referralStatusColor";
 import { formatDate } from "@/utils/formatDateTime";
 import ConfirmationModal from "@/app/(dashboards)/components/ConfirmationModal";
 import UpdateCallStatusModal from "@/app/(dashboards)/components/UpdateCallStatusModal";
@@ -66,33 +67,6 @@ export function ClinicReferralDataTable({
   const getStatusRoute = (status: string) => {
     if (status === ReferralRequestStatus.ASSIGNED) return "assigned";
     return "unassigned";
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case ReferralRequestStatus.ASSIGNED:
-        return "bg-green";
-      case ReferralRequestStatus.PENDING_REVIEW:
-        return "bg-blue-500";
-      case CallStatus.PENDING:
-        return "bg-blue-500";
-      case ReferralRequestStatus.ACCEPTED:
-        return "bg-emerald-400";
-      case ReferralRequestStatus.REJECTED_BY_DENTIST:
-        return "bg-red-500";
-      case CallStatus.REJECTED:
-        return "bg-red-500";
-      case ReferralRequestStatus.REJECTED_BY_PATIENT:
-        return "bg-red-500";
-      case CallStatus.CONFIRM:
-        return "bg-green";
-      case CallStatus.AWAITING:
-        return "bg-yellow-500";
-      case CallStatus.UNATTENDED:
-        return "bg-orange-500";
-      default:
-        return "bg-[#fcd833]";
-    }
   };
 
   const getMenuOptions = (entry: TReferralRequest) => [

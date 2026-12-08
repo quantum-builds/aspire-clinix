@@ -20,18 +20,19 @@ import { useState } from "react";
 import { getAxiosErrorMessage } from "@/utils/getAxiosErrorMessage";
 import { showToast } from "@/utils/defaultToastOptions";
 import { TableActionMenu } from "@/app/(dashboards)/components/custom-components/TableActionMenu";
+import { getStatusColor } from "@/app/(dashboards)/components/referralStatusColor";
 
 interface ReferralHistoryDataTableProps {
   entries: TReferralRequest[];
 }
 
-const statusConfig: Record<string, { label: string; dot: string }> = {
-  [ReferralRequestStatus.PENDING_REVIEW]: { label: "REVIEW PENDING", dot: "bg-blue-500" },
-  [ReferralRequestStatus.ACCEPTED]: { label: "ACCEPTED", dot: "bg-emerald-400" },
-  [ReferralRequestStatus.REJECTED_BY_DENTIST]: { label: "REJECTED", dot: "bg-red-500" },
-   [ReferralRequestStatus.REJECTED_BY_PATIENT]: { label: "REJECTED", dot: "bg-red-500" },
-  [ReferralRequestStatus.UNASSIGNED]: { label: "UNASSIGNED", dot: "bg-[#fcd833]" },
-  [ReferralRequestStatus.ASSIGNED]: { label: "ASSIGNED", dot: "bg-green" },
+const statusLabels: Record<string, string> = {
+  [ReferralRequestStatus.PENDING_REVIEW]: "REVIEW PENDING",
+  [ReferralRequestStatus.ACCEPTED]: "ACCEPTED",
+  [ReferralRequestStatus.REJECTED_BY_DENTIST]: "REJECTED",
+  [ReferralRequestStatus.REJECTED_BY_PATIENT]: "REJECTED",
+  [ReferralRequestStatus.UNASSIGNED]: "UNASSIGNED",
+  [ReferralRequestStatus.ASSIGNED]: "ASSIGNED",
 };
 
 export function ReferralHistoryDataTable({ entries }: ReferralHistoryDataTableProps) {
@@ -120,18 +121,10 @@ export function ReferralHistoryDataTable({ entries }: ReferralHistoryDataTablePr
 
               <TableCell className="px-6 py-4">
                 <div className="flex gap-2 items-center">
-                  {(() => {
-                    const statusConf = statusConfig[entry.requestStatus] ?? {
-                      label: entry.requestStatus,
-                      dot: "bg-gray-400",
-                    };
-                    return (
-                      <>
-                        <div className={`size-3 rounded-[4px] ${statusConf.dot}`} />
-                        {statusConf.label}
-                      </>
-                    );
-                  })()}
+                  <div
+                    className={`size-3 rounded-[4px] ${getStatusColor(entry.requestStatus)}`}
+                  />
+                  {statusLabels[entry.requestStatus] ?? entry.requestStatus}
                 </div>
               </TableCell>
 

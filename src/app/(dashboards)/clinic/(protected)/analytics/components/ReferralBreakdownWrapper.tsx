@@ -28,7 +28,11 @@ export default async function ReferralBreakdownWrapper({
   return (
     <div className="grid xl:grid-cols-2 grid-cols-1 gap-6">
       <ReferralStatusChart status={response.data.status} />
-      <ReferralFunnelChart funnel={response.data.funnel} />
+      <ReferralFunnelChart
+        funnel={response.data.funnel}
+        after={after}
+        before={before}
+      />
       <ReferralSpecialtyChart specialty={response.data.specialty} />
       <CallStatusChart callStatus={response.data.callStatus} />
     </div>

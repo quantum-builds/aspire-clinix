@@ -42,6 +42,7 @@ export default async function PastAppointments(props: {
           showSearch={false}
           showFilters={true}
           restrictAfterToToday={true}
+          restrictBeforeFromToday={true}
           statusOptions={[
             {
               value: AppointmentState.PENDING,

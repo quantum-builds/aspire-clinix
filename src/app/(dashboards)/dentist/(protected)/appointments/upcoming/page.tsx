@@ -41,6 +41,7 @@ export default async function UpcomingAppointments(props: {
         showSearch={false}
         showFilters={true}
         // lockAfterDate={true}
+        restrictAfterToToday={true}
         restrictBeforeFromToday={true}
         statusOptions={[
           {

@@ -19,6 +19,8 @@ export default async function PracticePage(props: {
           pageHeading="Practice Requests"
           showSearch={false}
           showFilters={true}
+          restrictAfterToToday={true}
+          restrictBeforeFromToday={true}
           showBackBtn={true}
           showDateFilter={false}
           statusOptions={[
