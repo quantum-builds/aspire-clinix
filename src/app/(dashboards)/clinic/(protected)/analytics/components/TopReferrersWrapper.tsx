@@ -2,7 +2,6 @@ import { Response } from "@/types/common";
 import { TTopReferrers } from "@/types/referral-analytics";
 import { getTopReferrers } from "@/services/referralAnalytics/referralAnalyticsQuery";
 import NoContent1 from "@/app/(dashboards)/components/NoContent1";
-import TopReferrersChart from "./TopReferrersChart";
 import TopReferrersTable from "./TopReferrersTable";
 
 interface TopReferrersWrapperProps {
@@ -29,10 +28,6 @@ export default async function TopReferrersWrapper({
     return <NoContent1 text="No referring dentists found for this period" />;
   }
 
-  return (
-    <>
-      <TopReferrersChart referrers={response.data.referrers} />
-      <TopReferrersTable referrers={response.data.referrers} />
-    </>
-  );
+  // The chart is shown in the breakdown grid (ReferralBreakdownWrapper).
+  return <TopReferrersTable referrers={response.data.referrers} />;
 }

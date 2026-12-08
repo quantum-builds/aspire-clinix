@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/chart";
 import { TTopReferrer } from "@/types/referral-analytics";
 import ChartCard, { NoChartData } from "./ChartCard";
-import { LABEL_WIDTH } from "./ReferralSpecialtyChart";
+import { LABEL_WIDTH, TOP_N } from "./ReferralSpecialtyChart";
 
 // E · Brand – Espresso & Gold
 const TOTAL = "hsl(var(--chart-5, 35 21% 83%))";
@@ -36,6 +36,7 @@ export default function TopReferrersChart({ referrers }: TopReferrersChartProps)
     () =>
       [...referrers]
         .sort((a, b) => b.total - a.total)
+        .slice(0, TOP_N)
         .map((r) => ({
           ...r,
           rate: r.total ? Math.round((r.converted / r.total) * 100) : 0,
@@ -72,9 +73,9 @@ export default function TopReferrersChart({ referrers }: TopReferrersChartProps)
   };
 
   return (
-    <ChartCard title="Top Referring Dentists">
+    <ChartCard title={`Top Referring Dentists (Top ${TOP_N})`} className="flex flex-col">
       {data.length > 0 ? (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-1 flex-col gap-4">
           <ChartContainer
             config={chartConfig}
             className="aspect-auto md:aspect-auto w-full"
@@ -129,7 +130,8 @@ export default function TopReferrersChart({ referrers }: TopReferrersChartProps)
             </BarChart>
           </ChartContainer>
 
-          <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs" style={{ color: MUTED }}>
+          {/* mt-auto keeps the legend at the bottom of the card, like the Funnel */}
+          <div className="mt-auto flex flex-wrap gap-x-4 gap-y-2 text-xs" style={{ color: MUTED }}>
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: TOTAL }} />
               Total referrals

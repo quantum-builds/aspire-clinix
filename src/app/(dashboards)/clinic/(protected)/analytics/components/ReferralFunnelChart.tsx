@@ -128,9 +128,9 @@ export default function ReferralFunnelChart({
   };
 
   return (
-    <ChartCard title="Referral to Appointment Funnel">
+    <ChartCard title="Referral to Appointment Funnel" className="flex flex-col">
       {hasData ? (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-1 flex-col gap-4">
           <ChartContainer
             config={chartConfig}
             className="aspect-auto md:aspect-auto h-[230px] w-full"
@@ -201,7 +201,7 @@ export default function ReferralFunnelChart({
 
           {/* Legend: same order and colours as the status donut */}
           <div
-            className="flex flex-wrap gap-x-4 gap-y-2 text-xs"
+            className="mt-auto flex flex-wrap gap-x-4 gap-y-2 text-xs"
             style={{ color: MUTED }}
           >
             {LEGEND_ORDER.map((status) => (

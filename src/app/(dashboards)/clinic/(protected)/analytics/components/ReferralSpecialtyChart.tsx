@@ -20,6 +20,9 @@ const MUTED = "var(--chart-muted, #6F665C)";
 // Shared with TopReferrersChart so both charts' bars start at the same x
 export const LABEL_WIDTH = 150;
 
+// Number of rows shown in the Specialty and Top Referring Dentists cards
+export const TOP_N = 4;
+
 const chartConfig = {
   count: { label: "Referrals", color: BAR },
 } satisfies ChartConfig;
@@ -45,7 +48,7 @@ export default function ReferralSpecialtyChart({
   specialty,
 }: ReferralSpecialtyChartProps) {
   const data = useMemo(
-    () => [...specialty].sort((a, b) => b.count - a.count).slice(0, 4),
+    () => [...specialty].sort((a, b) => b.count - a.count).slice(0, TOP_N),
     [specialty],
   );
 
@@ -54,9 +57,9 @@ export default function ReferralSpecialtyChart({
   const topShare = total && top ? Math.round((top.count / total) * 100) : 0;
 
   return (
-    <ChartCard title="Referrals by Specialty (Top 4)">
+    <ChartCard title={`Referrals by Specialty (Top ${TOP_N})`} className="flex flex-col">
       {data.length > 0 ? (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-1 flex-col gap-3">
           <ChartContainer
             config={chartConfig}
             className="aspect-auto md:aspect-auto w-full"
@@ -101,7 +104,8 @@ export default function ReferralSpecialtyChart({
           </ChartContainer>
 
           {top && (
-            <p className="text-xs" style={{ color: MUTED }}>
+            // mt-auto keeps the description at the bottom of the card
+            <p className="mt-auto text-xs" style={{ color: MUTED }}>
               <span style={{ color: TEXT, fontWeight: 600 }}>{top.specialty}</span>{" "}
               leads with {top.count} of {total} referrals ({topShare}%).
             </p>

@@ -72,12 +72,7 @@ export default async function ReferralAnalytics(props: {
 
       <Suspense
         key={`top-referrers-${suspenseKey}`}
-        fallback={
-          <>
-            <ChartSkeleton />
-            <TopReferrersTableSkeleton />
-          </>
-        }
+        fallback={<TopReferrersTableSkeleton />}
       >
         <TopReferrersWrapper after={after} before={before} />
       </Suspense>
