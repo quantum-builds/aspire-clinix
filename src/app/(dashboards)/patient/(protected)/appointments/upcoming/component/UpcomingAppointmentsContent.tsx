@@ -50,6 +50,7 @@ export default function UpcomingAppointmentsContent({
         showSearch={false}
         showFilters={true}
         filtersBelow={true}
+        restrictAfterToToday={true}
         restrictBeforeFromToday={true}
         statusOptions={[
           { value: AppointmentState.PENDING, label: AppointmentState.PENDING },

@@ -42,7 +42,8 @@ export default async function PastAppointments(props: {
         showSearch={false}
         showFilters={true}
         filtersBelow={true}
-        restrictAfterToToday = {true}
+        restrictAfterToToday={true}
+        restrictBeforeFromToday={true}
         
         statusOptions={[
           {

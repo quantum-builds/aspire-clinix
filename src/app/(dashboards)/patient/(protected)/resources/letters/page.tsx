@@ -58,6 +58,8 @@ export default async function Resources(props: {
     <div className="min-h-[103vh] flex flex-col gap-5">
       <PageTopBar
         showFilters={true}
+        restrictAfterToToday={true}
+        restrictBeforeFromToday={true}
         showSearch={true}
         statusOptions={null}
         pageHeading="Resources"

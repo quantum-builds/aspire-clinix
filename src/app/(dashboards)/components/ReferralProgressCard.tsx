@@ -1,6 +1,7 @@
 "use client";
 
 import { formatDate } from "@/utils/formatDateTime";
+import { getStatusColor } from "@/app/(dashboards)/components/referralStatusColor";
 
 interface ReferralProgressCardProps {
   requestStatus: string;
@@ -12,28 +13,12 @@ interface ReferralProgressCardProps {
   respondedAt?: string | null;
 }
 
-const statusConfig: Record<string, { label: string; color: string; dot: string }> = {
-  UNASSIGNED: { label: "Unassigned", color: "text-yellow-600", dot: "bg-yellow-600" },
-  PENDING_REVIEW: {
-    label: "Pending Dentist Review",
-    color: "text-blue-600",
-    dot: "bg-blue-500",
-  },
-  ACCEPTED: {
-    label: "Accepted by Dentist",
-    color: "text-emerald-600",
-    dot: "bg-emerald-500",
-  },
-  REJECTED: {
-    label: "Rejected by Dentist",
-    color: "text-red-600",
-    dot: "bg-red-500",
-  },
-  ASSIGNED: {
-    label: "Appointment Bound",
-    color: "text-green-600",
-    dot: "bg-green-500",
-  },
+const statusLabels: Record<string, string> = {
+  UNASSIGNED: "Unassigned",
+  PENDING_REVIEW: "Pending Dentist Review",
+  ACCEPTED: "Accepted by Dentist",
+  REJECTED: "Rejected by Dentist",
+  ASSIGNED: "Appointment Bound",
 };
 
 export default function ReferralProgressCard({
@@ -45,11 +30,7 @@ export default function ReferralProgressCard({
   proposedConsultationTime,
   respondedAt,
 }: ReferralProgressCardProps) {
-  const config = statusConfig[requestStatus] ?? {
-    label: requestStatus,
-    color: "text-gray-600",
-    dot: "bg-gray-400",
-  };
+  const statusLabel = statusLabels[requestStatus] ?? requestStatus;
 
   return (
     <div className="bg-white w-full rounded-2xl p-6 space-y-4 border border-gray-100">
@@ -60,9 +41,9 @@ export default function ReferralProgressCard({
       </div>
 
       <div className="flex items-center gap-2">
-        <div className={`size-3 rounded-full ${config.dot}`} />
-        <span className={`font-semibold text-lg ${config.color}`}>
-          {config.label}
+        <div className={`size-3 rounded-full ${getStatusColor(requestStatus)}`} />
+        <span className="font-semibold text-lg text-dashboardTextBlack">
+          {statusLabel}
         </span>
       </div>
 

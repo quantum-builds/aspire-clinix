@@ -448,7 +448,10 @@ export async function GET(req: NextRequest) {
       }
 
       if (before) {
-        createdAt.lte = new Date(before);
+        
+        const beforeEnd = new Date(before);
+        beforeEnd.setDate(beforeEnd.getDate() + 1);
+        createdAt.lt = beforeEnd;
       }
 
       if (after) {

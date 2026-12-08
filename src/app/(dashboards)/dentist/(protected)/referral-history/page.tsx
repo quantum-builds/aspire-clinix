@@ -34,6 +34,8 @@ export default async function ReferralHistory(props: {
         showSearch={true}
         searchPlaceHolder="Search by patient"
         showFilters={true}
+        restrictAfterToToday={true}
+        restrictBeforeFromToday={true}
         pageHeading="Referral History"
         statusOptions={[
           {

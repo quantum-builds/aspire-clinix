@@ -41,6 +41,7 @@ export default async function UpcomingAppointments(props: {
         showBreathworkNote
         showSearch={false}
         showFilters={true}
+        restrictAfterToToday={true}
         restrictBeforeFromToday={true}
         statusOptions={[
           {

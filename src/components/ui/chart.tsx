@@ -34,6 +34,29 @@ function useChart() {
   return context;
 }
 
+/*
+ * E · Brand – Espresso & Gold
+ * Brand defaults for every chart. They only fill in where a chart doesn't set
+ * its own colour, so per-chart props (tick fill, cursor fill, stroke) still win.
+ */
+const BRAND_CHART_CLASSES = [
+  "flex aspect-[4/3] md:aspect-[9/5] justify-center text-xs",
+  // axis text: warm muted brown instead of shadcn grey
+  "[&_.recharts-cartesian-axis-tick_text]:fill-[var(--chart-muted,#6F665C)]",
+  // default grid lines
+  "[&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-[var(--chart-grid,#F2EEE9)]",
+  "[&_.recharts-polar-grid_[stroke='#ccc']]:stroke-[var(--chart-grid,#F2EEE9)]",
+  "[&_.recharts-reference-line_[stroke='#ccc']]:stroke-[var(--chart-muted,#6F665C)]",
+  // hover cursors
+  "[&_.recharts-curve.recharts-tooltip-cursor]:stroke-[var(--chart-muted,#6F665C)] [&_.recharts-curve.recharts-tooltip-cursor]:[stroke-opacity:0.3]",
+  "[&_.recharts-rectangle.recharts-tooltip-cursor]:fill-[var(--chart-grid,#F2EEE9)]",
+  "[&_.recharts-radial-bar-background-sector]:fill-[var(--chart-grid,#F2EEE9)]",
+  // clean edges / no focus outlines on SVG
+  "[&_.recharts-dot[stroke='#fff']]:stroke-transparent",
+  "[&_.recharts-sector[stroke='#fff']]:stroke-transparent",
+  "[&_.recharts-layer]:outline-none [&_.recharts-sector]:outline-none [&_.recharts-surface]:outline-none",
+].join(" ");
+
 const ChartContainer = React.forwardRef<
   HTMLDivElement,
   React.ComponentProps<"div"> & {
@@ -51,10 +74,7 @@ const ChartContainer = React.forwardRef<
       <div
         data-chart={chartId}
         ref={ref}
-        className={cn(
-          "flex aspect-[4/3] md:aspect-[9/5] justify-center text-xs [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-none [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke='#ccc']]:stroke-border [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-sector]:outline-none [&_.recharts-surface]:outline-none",
-          className
-        )}
+        className={cn(BRAND_CHART_CLASSES, className)}
         {...props}
       >
         <ChartStyle id={chartId} config={config} />
@@ -146,11 +166,14 @@ const ChartTooltipContent = React.forwardRef<
           ? config[label as keyof typeof config]?.label || label
           : itemConfig?.label;
 
+      const labelClasses = cn(
+        "font-semibold text-[#F8F5EE]",
+        labelClassName
+      );
+
       if (labelFormatter) {
         return (
-          <div className={cn("font-medium", labelClassName)}>
-            {labelFormatter(value, payload)}
-          </div>
+          <div className={labelClasses}>{labelFormatter(value, payload)}</div>
         );
       }
 
@@ -158,7 +181,7 @@ const ChartTooltipContent = React.forwardRef<
         return null;
       }
 
-      return <div className={cn("font-medium", labelClassName)}>{value}</div>;
+      return <div className={labelClasses}>{value}</div>;
     }, [
       label,
       labelFormatter,
@@ -179,7 +202,8 @@ const ChartTooltipContent = React.forwardRef<
       <div
         ref={ref}
         className={cn(
-          "grid min-w-[8rem] items-start gap-1.5 rounded-lg border border-border/50 px-2.5 py-1.5 text-xs shadow-xl bg-feeguidedark border-[#1D120C]",
+          // Espresso tooltip – matches your dark wt-cards and stands out on white chart cards
+          "grid min-w-[9rem] items-start gap-2 rounded-lg border border-[#5A5047] bg-[#382F26] px-3 py-2 text-xs text-[#F8F5EE] shadow-[0_8px_24px_rgba(56,47,38,0.25)]",
           className
         )}
       >
@@ -188,18 +212,18 @@ const ChartTooltipContent = React.forwardRef<
           {payload.map((item, index) => {
             const key = `${nameKey || item.name || item.dataKey || "value"}`;
             const itemConfig = getPayloadConfigFromPayload(config, item, key);
-            const indicatorColor = color || item.payload.fill || item.color;
-            // const indicatorColor = "#000000";
+            const indicatorColor = color || item.payload?.fill || item.color;
+            const hasValue = item.value !== undefined && item.value !== null;
 
             return (
               <div
-                key={item.dataKey}
+                key={`${item.dataKey ?? key}-${index}`}
                 className={cn(
-                  "flex w-full flex-wrap items-stretch gap-2 [&>svg]:h-2.5 [&>svg]:w-2.5 [&>svg]:text-muted-foreground",
+                  "flex w-full flex-wrap items-stretch gap-2 [&>svg]:h-2.5 [&>svg]:w-2.5 [&>svg]:text-[#D6CCBF]",
                   indicator === "dot" && "items-center"
                 )}
               >
-                {formatter && item?.value !== undefined && item.name ? (
+                {formatter && hasValue && item.name ? (
                   formatter(item.value, item.name, item, index, item.payload)
                 ) : (
                   <>
@@ -209,9 +233,11 @@ const ChartTooltipContent = React.forwardRef<
                       !hideIndicator && (
                         <div
                           className={cn(
-                            "shrink-0 rounded-[2px] border-[--color-border] bg-[--color-bg]",
+                            "shrink-0 rounded-[3px] border-[--color-border] bg-[--color-bg]",
                             {
-                              "h-2.5 w-2.5": indicator === "dot",
+                              // light ring so dark swatches stay visible on the espresso tooltip
+                              "h-2.5 w-2.5 ring-1 ring-[#F8F5EE]/40":
+                                indicator === "dot",
                               "w-1": indicator === "line",
                               "w-0 border-[1.5px] border-dashed bg-transparent":
                                 indicator === "dashed",
@@ -235,13 +261,14 @@ const ChartTooltipContent = React.forwardRef<
                     >
                       <div className="grid gap-1.5">
                         {nestLabel ? tooltipLabel : null}
-                        <span className="text-muted-foreground">
+                        <span className="text-[#D6CCBF]">
                           {itemConfig?.label || item.name}
                         </span>
                       </div>
-                      {item.value && (
-                        <span className="font-mono font-bold tabular-nums text-foreground">
-                          {item.value.toLocaleString()}
+                      {/* show 0 too – previously hidden */}
+                      {hasValue && (
+                        <span className="font-semibold tabular-nums text-[#F8F5EE]">
+                          {Number(item.value).toLocaleString()}
                         </span>
                       )}
                     </div>
@@ -281,7 +308,7 @@ const ChartLegendContent = React.forwardRef<
       <div
         ref={ref}
         className={cn(
-          "flex items-center justify-center gap-4",
+          "flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-[var(--chart-muted,#6F665C)]",
           verticalAlign === "top" ? "pb-3" : "pt-3",
           className
         )}
@@ -293,18 +320,14 @@ const ChartLegendContent = React.forwardRef<
           return (
             <div
               key={item.value}
-              className={cn(
-                "flex items-center gap-1.5 [&>svg]:h-3 [&>svg]:w-3 [&>svg]:text-muted-foreground"
-              )}
+              className="flex items-center gap-1.5 [&>svg]:h-3 [&>svg]:w-3 [&>svg]:text-[var(--chart-muted,#6F665C)]"
             >
               {itemConfig?.icon && !hideIcon ? (
                 <itemConfig.icon />
               ) : (
                 <div
-                  className="h-2 w-2 shrink-0 rounded-[2px]"
-                  style={{
-                    backgroundColor: item.color,
-                  }}
+                  className="h-2.5 w-2.5 shrink-0 rounded-[3px]"
+                  style={{ backgroundColor: item.color }}
                 />
               )}
               {itemConfig?.label}
