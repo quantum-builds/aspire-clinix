@@ -24,6 +24,7 @@ export default async function StatsCardWrapper() {
       percentageChange: response?.data?.totalReferrals?.percentageChange || 0,
       title: "Total Referrals",
       link: "View all referrals",
+      color: "hsl(var(--chart-1))",
     },
     attendedReferrals: {
       icon: AttendedReferrals,
@@ -33,6 +34,7 @@ export default async function StatsCardWrapper() {
         response?.data?.assignedReferrals?.percentageChange || 0,
       link: "View assigned",
       statusParams: `${ReferralRequestStatus.ASSIGNED}`,
+      color: "hsl(var(--chart-4))",
     },
     unattendedReferrals: {
       icon: UnattendedReferrals,
@@ -42,12 +44,14 @@ export default async function StatsCardWrapper() {
         response?.data?.unassignedReferrals?.percentageChange || 0,
       link: "View unassigned",
       statusParams: `${ReferralRequestStatus.UNASSIGNED}`,
+      color: "hsl(var(--chart-2))",
     },
     averageReferrals: {
       icon: AverageReferrals,
       title: "Average Referrals",
       count: response?.data?.averageReferrals?.count || 0,
       percentageChange: response?.data?.averageReferrals?.percentageChange || 0,
+      color: "hsl(var(--chart-3))",
     },
   };
 
@@ -62,6 +66,7 @@ export default async function StatsCardWrapper() {
           link={card.link}
           percentageChange={card.percentageChange}
           statusParam={"statusParams" in card ? card.statusParams : undefined}
+          color={card.color}
         />
       ))}
     </div>
