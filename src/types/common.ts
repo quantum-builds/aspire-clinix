@@ -169,6 +169,7 @@ export type TTotalReferrals = {
   title: string;
   link?: string;
   statusParams?: string;
+  color?: string;
 };
 
 export type TAttendedReferrals = TTotalReferrals;
@@ -179,6 +180,7 @@ export interface TAverageReferrals {
   icon: string;
   title: string;
   link?: string;
+  color?: string;
 }
 
 export interface AppointmentDetails {
