@@ -4,28 +4,28 @@ const prisma = new PrismaClient();
 
 const rows = [
   {
-    // Cryotherapy
+    // Cryotherapy done
     treatmentId: 1367621,
     stripePriceId: "price_1UPR65BcDsmTVqg6oJjmpeYO",
     stripeProductId: "prod_VQHf8xdKGN8a71",
   },
   {
-    // Infrared Sauna
+    // Infrared Sauna done
     treatmentId: 1367622,
     stripePriceId: "price_1UPRFNBcDsmTVqg67HEzuLKA",
     stripeProductId: "prod_VQHpgrEOpsZjRf",
   },
   {
-    // Hyperbaric Oxygen Chamber
+    // Hyperbaric Oxygen Chamber done
     treatmentId: 1367623,
-    stripePriceId: "price_1UPSDNBcDsmTVqg6MZtaGySk",
+    stripePriceId: "price_1UPR9mBcDsmTVqg6irphm8qJ",
     stripeProductId: "prod_VQHjoV6usPxzaE",
   },
   {
-    // Red Light Therapy
+    // Red Light Therapy done
     treatmentId: 1367624,
-    stripePriceId: "price_1UPR9mBcDsmTVqg6irphm8qJ",
-    stripeProductId: "prod_VQIslMbiINB0DH",
+    stripePriceId: "price_1UPRDgBcDsmTVqg6Dj0SESde",
+    stripeProductId: "prod_VQHnCu9bL8VcsT",
   },
   {
     // Ice Bath
