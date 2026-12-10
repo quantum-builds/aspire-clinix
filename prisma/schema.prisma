@@ -15,7 +15,6 @@ model ReferralForm {
   referralEmail               String
   referralGDC                 String
   referralName                String
-  medicalHistoryPdfUrl        String[]
   patientAddress              String
   patientDateOfBirth          DateTime
   patientEmail                String
@@ -32,8 +31,9 @@ model ReferralForm {
   practicePhoneNumber         String?
   cbctReportPdfUrl            String?
   prescriptionDetails         String?
-  callStatus                  CallStatus?
+  medicalHistoryPdfUrl        String[]
   callDate                    DateTime?
+  callStatus                  CallStatus?
   patient                     Patient?         @relation(fields: [patientId], references: [id])
   referralDentist             Dentist?         @relation(fields: [referralDentistId], references: [id])
   referralRequest             ReferralRequest?
@@ -47,12 +47,12 @@ model ReferralRequest {
   assignedDentistId        String?
   appointmentId            String?                @unique
   requestStatus            ReferralRequestStatus
-  dentistResponseStatus    DentistResponseStatus?
-  dentistComments          String?
-  proposedTreatmentDetails String?
-  proposedConsultationTime String?
-  respondedAt              DateTime?
   createdAt                DateTime               @default(now())
+  dentistComments          String?
+  dentistResponseStatus    DentistResponseStatus?
+  proposedConsultationTime String?
+  proposedTreatmentDetails String?
+  respondedAt              DateTime?
   referralForm             ReferralForm           @relation(fields: [referralFormId], references: [id])
 }
 
@@ -89,13 +89,12 @@ model UserSubscribedPlans {
 }
 
 model Dentist {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  gdcNo     String   @unique
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  otp       String?
-
+  id                  String              @id @default(cuid())
+  email               String              @unique
+  gdcNo               String              @unique
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+  otp                 String?
   otpInvalidationTime DateTime?
   firstName           String
   lastName            String
@@ -109,8 +108,8 @@ model Dentist {
 }
 
 model Patient {
-  id                  String              @id @default(cuid())
-  uuid                String              @unique
+  id                  String             @id @default(cuid())
+  uuid                String             @unique
   mobileNumber        String
   dateOfBirth         String
   otp                 String?
@@ -118,14 +117,14 @@ model Patient {
   email               String
   familyId            String?
   appointmentIds      String[]
-  name                String              @unique
-  dentallyId          Int                 @unique
-  stripeCustomerId    String?             @unique
+  name                String             @unique
+  dentallyId          Int                @unique
   imageUrl            String?
+  stripeCustomerId    String?            @unique
+  patientMemberships  PatientMembership?
   referralForms       ReferralForm[]
   reports             Report[]
   subscription        Subscription?
-  patientMemberships  PatientMembership[]
 
   @@index([familyId])
 }
@@ -206,8 +205,7 @@ model Report {
   patientDentallyId String
   patientId         String?
   recipientType     ReportRecipient?
-  sessionId         String? 
-
+  sessionId         String?
   dentist           Dentist          @relation(fields: [dentistId], references: [id], onDelete: Cascade)
   patient           Patient?         @relation(fields: [patientId], references: [id])
   session           Session?         @relation(fields: [sessionId], references: [id])
@@ -307,7 +305,7 @@ model TreatmentStripe {
 
 model Subscription {
   id        String     @id @default(cuid())
-  patientId String
+  patientId String     @unique
   planId    String
   startDate DateTime
   endDate   DateTime
@@ -315,87 +313,81 @@ model Subscription {
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
   patient   Patient    @relation(fields: [patientId], references: [id])
-
-  @@unique([patientId])
 }
 
 model MembershipPlan {
-  id              String   @id @default(uuid())
-  name            String   @unique
-  stripeProductId String   @unique
-  stripePriceId   String   @unique
-  treatmentLimit  Int?
-  hyperbaricLimit Int?
-  breathworkLimit Int      @default(0)
-  guestPassLimit  Int      @default(0)
-  vipEventAccess  Boolean  @default(true)
-  isActive        Boolean  @default(true)
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-
-  memberships        PatientMembership[] @relation("CurrentPlan")
+  id                 String              @id @default(uuid())
+  name               String              @unique
+  stripeProductId    String              @unique
+  stripePriceId      String              @unique
+  treatmentLimit     Int?
+  hyperbaricLimit    Int?
+  breathworkLimit    Int                 @default(0)
+  guestPassLimit     Int                 @default(0)
+  vipEventAccess     Boolean             @default(true)
+  isActive           Boolean             @default(true)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
   pendingMemberships PatientMembership[] @relation("PendingPlan")
+  memberships        PatientMembership[] @relation("CurrentPlan")
 }
 
 model PatientMembership {
-  id                   String           @id @default(uuid())
-  patientId            String           @unique
+  id                   String                @id @default(uuid())
+  patientId            String                @unique
   planId               String
-  patient              Patient          @relation(fields: [patientId], references: [id]) // use your patient model name
-  plan                 MembershipPlan   @relation("CurrentPlan", fields: [planId], references: [id])
   stripeCustomerId     String
-  stripeSubscriptionId String           @unique
-  status               MembershipStatus @default(ACTIVE)
+  stripeSubscriptionId String                @unique
+  status               MembershipStatus      @default(ACTIVE)
   currentPeriodStart   DateTime
   currentPeriodEnd     DateTime
-  cancelAtPeriodEnd    Boolean          @default(false)
+  cancelAtPeriodEnd    Boolean               @default(false)
   cancelledAt          DateTime?
-  usedTreatments       Int              @default(0)
-  usedHyperbaric       Int              @default(0)
-  usedBreathwork       Int              @default(0)
-  usedGuestPasses      Int              @default(0)
+  usedTreatments       Int                   @default(0)
+  usedHyperbaric       Int                   @default(0)
+  usedBreathwork       Int                   @default(0)
+  usedGuestPasses      Int                   @default(0)
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
   pendingPlanId        String?
-  pendingPlan          MembershipPlan?  @relation("PendingPlan", fields: [pendingPlanId], references: [id])
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  appointments WellnessAppointment[]
+  patient              Patient               @relation(fields: [patientId], references: [id])
+  pendingPlan          MembershipPlan?       @relation("PendingPlan", fields: [pendingPlanId], references: [id])
+  plan                 MembershipPlan        @relation("CurrentPlan", fields: [planId], references: [id])
+  appointments         WellnessAppointment[]
 
   @@index([patientId, status])
   @@index([planId])
 }
 
 model WellnessAppointment {
-  id            String            @id @default(uuid())
-  membershipId  String?
-  appointmentId String            @unique
-  treatmentId   String?
-  membership    PatientMembership? @relation(fields: [membershipId], references: [id], onDelete: Cascade)
-  createdAt     DateTime          @default(now())
-  updatedAt     DateTime          @updatedAt
+  id              String                   @id @default(uuid())
+  membershipId    String?
+  appointmentId   String                   @unique
+  treatmentId     String?
+  createdAt       DateTime                 @default(now())
+  updatedAt       DateTime                 @updatedAt
   appointmentType WellnessAppointmentType?
+  membership      PatientMembership?       @relation(fields: [membershipId], references: [id], onDelete: Cascade)
 
   @@index([membershipId])
 }
 
 model Treatment {
-  id             String   @id @default(cuid())
-  name           String
-  description    String?
-  stripePriceId   String   @unique
-  stripeProductId String   @unique
-  practitionerId   String?
-  practitionerName String?
-  price          Decimal  @db.Decimal(10, 2)
-  availabilities Json?
-  activeTime          Int?    
-  totalExperienceTime Int?     
-  isActive       Boolean  @default(true)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-
-  session        Session[]
+  id                  String    @id @default(cuid())
+  name                String
+  description         String?
+  price               Decimal   @db.Decimal(10, 2)
+  availabilities      Json?
+  isActive            Boolean   @default(true)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  stripePriceId       String    @unique
+  stripeProductId     String    @unique
+  practitionerId      String?
+  practitionerName    String?
+  activeTime          Int?
+  totalExperienceTime Int?
+  session             Session[]
 }
 
 model StripeWebhookEvent {
@@ -410,25 +402,107 @@ model StripeWebhookEvent {
 model AppointmentPayment {
   id                      String                 @id @default(cuid())
   kind                    AppointmentPaymentKind
-  dentallyAppointmentId   String?                @unique // WELLNESS_APPOINTMENT, set after the Dentally create
-  sessionId               String?                @unique // TREATMENT_SESSION
+  dentallyAppointmentId   String?                @unique
+  sessionId               String?                @unique
   patientDentallyId       Int
-  patientId               String?                // Patient.id, null if no Patient row was found
+  patientId               String?
   stripeCheckoutSessionId String                 @unique
   stripePaymentIntentId   String                 @unique
-  amount                  Int                    // minor units (pence), as charged
+  amount                  Int
   currency                String
   refundStatus            RefundStatus           @default(NONE)
   stripeRefundId          String?                @unique
-  refundReason            String?                // patient_cancel | clinic_cancel | slot_unavailable | dashboard
+  refundReason            String?
   refundError             String?
   refundedAt              DateTime?
-  cancelledBy             CancelledBy?           // stamped by the app; null = cancelled in Dentally directly
+  cancelledBy             CancelledBy?
   createdAt               DateTime               @default(now())
   updatedAt               DateTime               @updatedAt
 
   @@index([patientId])
   @@index([patientDentallyId])
+}
+
+model Session {
+  id               String            @id @default(cuid())
+  patientId        Int
+  patientName      String
+  practitionerId   Int?
+  practitionerName String?
+  treatmentId      String
+  startTime        DateTime
+  endTime          DateTime
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  status           AppointmentStatus @default(CONFIRMED)
+  reports          Report[]
+  treatment        Treatment         @relation(fields: [treatmentId], references: [id])
+}
+
+model QrCode {
+  id                                                       String          @id
+  name                                                     String          @db.VarChar(100)
+  slug                                                     String          @unique @db.VarChar(50)
+  status                                                   QrCodeStatus    @default(ACTIVE)
+  currentDestinationId                                     String?         @unique
+  pngKey                                                   String
+  scanCount                                                Int             @default(0)
+  uniqueCount                                              Int             @default(0)
+  lastScannedAt                                            DateTime?
+  createdById                                              String?
+  updatedById                                              String?
+  createdAt                                                DateTime        @default(now())
+  updatedAt                                                DateTime
+  archivedAt                                               DateTime?
+  QrDestination_QrCode_currentDestinationIdToQrDestination QrDestination?  @relation("QrCode_currentDestinationIdToQrDestination", fields: [currentDestinationId], references: [id])
+  QrDestination_QrDestination_qrCodeIdToQrCode             QrDestination[] @relation("QrDestination_qrCodeIdToQrCode")
+  QrScan                                                   QrScan[]
+
+  @@index([status])
+}
+
+model QrDestination {
+  id                                                String    @id
+  qrCodeId                                          String
+  url                                               String    @db.VarChar(2048)
+  label                                             String?   @db.VarChar(100)
+  addUtm                                            Boolean   @default(true)
+  utmSource                                         String    @default("qr") @db.VarChar(100)
+  utmMedium                                         String    @default("offline") @db.VarChar(100)
+  utmCampaign                                       String?   @db.VarChar(100)
+  version                                           Int
+  activeFrom                                        DateTime  @default(now())
+  activeTo                                          DateTime?
+  scanCount                                         Int       @default(0)
+  uniqueCount                                       Int       @default(0)
+  createdById                                       String?
+  createdAt                                         DateTime  @default(now())
+  QrCode_QrCode_currentDestinationIdToQrDestination QrCode?   @relation("QrCode_currentDestinationIdToQrDestination")
+  QrCode_QrDestination_qrCodeIdToQrCode             QrCode    @relation("QrDestination_qrCodeIdToQrCode", fields: [qrCodeId], references: [id], onDelete: Cascade)
+  QrScan                                            QrScan[]
+
+  @@unique([qrCodeId, version])
+  @@index([qrCodeId, activeFrom])
+}
+
+model QrScan {
+  id            String        @id
+  qrCodeId      String
+  destinationId String
+  scannedAt     DateTime      @default(now())
+  isRepeat      Boolean       @default(false)
+  device        String?       @db.VarChar(20)
+  os            String?       @db.VarChar(20)
+  country       String?       @db.VarChar(10)
+  userAgent     String?       @db.VarChar(512)
+  referrer      String?       @db.VarChar(512)
+  ipHash        String?       @db.VarChar(64)
+  QrDestination QrDestination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  QrCode        QrCode        @relation(fields: [qrCodeId], references: [id], onDelete: Cascade)
+
+  @@index([destinationId, scannedAt])
+  @@index([qrCodeId, ipHash, scannedAt])
+  @@index([qrCodeId, scannedAt])
 }
 
 enum AppointmentPaymentKind {
@@ -446,23 +520,6 @@ enum RefundStatus {
 enum CancelledBy {
   PATIENT
   CLINIC
-}
-
-model Session {
-  id               String   @id @default(cuid())
-  patientId        Int
-  patientName      String
-  practitionerId   Int?
-  practitionerName String?
-  treatmentId      String
-  startTime        DateTime
-  endTime          DateTime
-  status           AppointmentStatus @default(CONFIRMED)
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
-
-  treatment        Treatment @relation(fields: [treatmentId], references: [id])
-  reports          Report[]
 }
 
 enum InvoiceStatus {
@@ -567,7 +624,6 @@ enum DentistResponseStatus {
 }
 
 enum ReportRecipient {
-
   REFERRING_DENTIST
   BOTH
 }
@@ -589,5 +645,10 @@ enum MembershipStatus {
 enum WellnessAppointmentType {
   MEMBERSHIP_APPPOINTMENT
   SINGLE_APPOINTMENT
-  
+}
+
+enum QrCodeStatus {
+  ACTIVE
+  INACTIVE
+  ARCHIVED
 }

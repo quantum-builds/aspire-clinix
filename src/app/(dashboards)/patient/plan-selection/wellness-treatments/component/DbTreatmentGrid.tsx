@@ -1,18 +1,31 @@
 "use client";
 
 import TreatmentCard from "@/app/(dashboards)/components/custom-components/TreatmentCard";
+import { getPlanAllowanceKind } from "@/lib/member-discount";
 import { useGetTreatments } from "@/services/treatments/treatmentQuery";
 import { TreatmentGridSkeleton } from "./skeletons/TreatmentGridSkeleton";
 
-export default function DbTreatmentGrid() {
+interface DbTreatmentGridProps {
+  // "exclude": every admin treatment except Breathwork.
+  // "only": just Breathwork, listed after the Contrast Sessions.
+  breathwork?: "exclude" | "only";
+}
+
+export default function DbTreatmentGrid({
+  breathwork = "exclude",
+}: DbTreatmentGridProps) {
   const { data: treatments, isLoading, isError } = useGetTreatments();
 
   if (isLoading) {
-    return <TreatmentGridSkeleton />;
+    // One skeleton is enough: the "only" grid stays empty while loading.
+    return breathwork === "exclude" ? <TreatmentGridSkeleton /> : null;
   }
 
   const activeTreatments = (treatments ?? []).filter(
-    (treatment) => treatment.isActive,
+    (treatment) =>
+      treatment.isActive &&
+      (getPlanAllowanceKind(treatment.id, treatment.name) === "breathwork") ===
+        (breathwork === "only"),
   );
 
   if (isError || activeTreatments.length === 0) {
