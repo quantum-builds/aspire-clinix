@@ -9,7 +9,10 @@ import {
   getPlanAllowanceKind,
   isPlanAllowanceUsed,
 } from "@/lib/member-discount";
-import { parseTreatmentTimes } from "@/lib/treatment-times";
+import {
+  parseTreatmentTimes,
+  stripTreatmentTimes,
+} from "@/lib/treatment-times";
 import { TTreatment } from "@/types/common";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
@@ -35,6 +38,7 @@ export default function TreatmentCard({
   const searchParams = useSearchParams();
   const type = searchParams.get("type");
   const parsedTimes = parseTreatmentTimes(treatment.description);
+  const displayDescription = stripTreatmentTimes(treatment.description);
   const activeTime = activeTimeProp ?? parsedTimes.activeTime;
   const totalTime = totalTimeProp ?? parsedTimes.totalTime;
 
@@ -118,10 +122,10 @@ export default function TreatmentCard({
         )}
       </div>
 
-      {treatment.description && (
+      {displayDescription && (
         <div
           className="mt-6 font-gillSans text-base leading-7 text-[var(--wt-desc)] sm:text-lg sm:leading-8 [&_p]:m-0 [&_strong]:text-[var(--wt-name)]"
-          dangerouslySetInnerHTML={{ __html: treatment.description }}
+          dangerouslySetInnerHTML={{ __html: displayDescription }}
         />
       )}
 
