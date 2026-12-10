@@ -26,7 +26,7 @@ export default async function RegisterPage() {
             Register Patient
           </h1>
           <p className="text-muted-foreground mt-2">
-            Create a dentist profile with basic details and an optional profile
+            Create a patient profile with basic details and an optional profile
             image.
           </p>
         </header>

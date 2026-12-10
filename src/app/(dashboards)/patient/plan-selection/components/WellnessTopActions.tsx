@@ -58,16 +58,16 @@ function TopActions({ search }: { search: string }) {
           {!isAuthenticated && (
             <Link
               href={loginHref}
-              className="flex h-9 items-center justify-center rounded-full border border-white/15 px-5 font-gillSans text-xs font-medium uppercase tracking-wide text-[var(--wt-name)] transition hover:border-[var(--wt-amount)] sm:text-sm"
+              className="flex h-9 items-center justify-center rounded-full border border-white/15 px-5 font-gillSans text-xs font-medium uppercase leading-none tracking-wide text-[var(--wt-name)] transition hover:border-[var(--wt-amount)] sm:text-sm"
             >
-              Sign in
+              <span className="mt-1">Sign in</span>
             </Link>
           )}
           <Link
             href={secondaryAction.href}
-            className="flex h-9 items-center justify-center rounded-full bg-[var(--wt-amount)] px-5 font-gillSans text-xs font-medium uppercase tracking-wide text-[#0B0A08] transition hover:opacity-90 sm:text-sm"
+            className="flex h-9 items-center justify-center rounded-full bg-[var(--wt-amount)] px-5 font-gillSans text-xs font-medium uppercase leading-none tracking-wide text-[#0B0A08] transition hover:opacity-90 sm:text-sm"
           >
-            {secondaryAction.label}
+            <span className="mt-1">{secondaryAction.label}</span>
           </Link>
         </div>
       </div>
