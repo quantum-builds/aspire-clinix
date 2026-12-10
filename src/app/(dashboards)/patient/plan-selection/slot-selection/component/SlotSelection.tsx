@@ -34,6 +34,7 @@ import {
   formatSlotDateTime,
   keyToLocalDate,
   SlotChip,
+  SLOT_DATE_FORMAT,
   STORAGE_KEY,
   StoredSlot,
   TIMEZONE,
@@ -627,7 +628,7 @@ export default function SlotSelection({ treatmentId }: SlotSelectionProps) {
             {formatInTimeZone(
               new Date(stored.startTime),
               TIMEZONE,
-              "dd-MM-yyyy 'at' HH:mm",
+              `${SLOT_DATE_FORMAT} 'at' HH:mm`,
             )}
           </p>
         </div>

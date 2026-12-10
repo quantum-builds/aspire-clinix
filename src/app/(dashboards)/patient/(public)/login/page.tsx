@@ -26,7 +26,7 @@ export default function LoginPage() {
             Login Patient
           </h1>
           <p className="text-muted-foreground mt-2">
-            Log in to your patient portal or create a new profile to get started
+            Log in to your portal or create a new profile to get started
             with Aspire.
           </p>
         </header>
