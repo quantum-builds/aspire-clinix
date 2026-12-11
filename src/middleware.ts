@@ -14,6 +14,11 @@ const secret = process.env.NEXTAUTH_SECRET; // required for getToken
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // Public QR redirects: no auth, skip the token lookup entirely.
+  if (pathname.startsWith("/go/")) {
+    return NextResponse.next();
+  }
+
   // ---- Wellness booking flow ----
   // Public (no login required) so visitors can book from the landing page
   // or dashboard. The module is still under development, so the access
