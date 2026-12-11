@@ -52,12 +52,18 @@ function SummaryRow({
   extra?: ReactNode;
 }) {
   return (
-    <div className="flex items-center gap-3.5 border-t border-[#3A312A] py-3.5 first:border-t-0">
+    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 border-t border-[#3A312A] py-2.5 first:border-t-0 sm:gap-x-3.5 sm:py-3.5">
       <span className="shrink-0 text-[#C9BBA6]">{icon}</span>
-      <dt className="w-16 shrink-0 text-sm text-[#B5A99A]">{label}</dt>
-      <dd className="min-w-0 text-base font-medium text-[#F2EBE0]">{value}</dd>
+      <dt className="w-12 shrink-0 text-xs text-[#B5A99A] sm:w-16 sm:text-sm">
+        {label}
+      </dt>
+      <dd className="min-w-0 flex-1 break-words text-sm font-medium text-[#F2EBE0] sm:text-base">
+        {value}
+      </dd>
       {extra && (
-        <dd className="ml-auto shrink-0 text-sm text-[#B5A99A]">{extra}</dd>
+        <dd className="ml-auto shrink-0 text-xs text-[#B5A99A] sm:text-sm">
+          {extra}
+        </dd>
       )}
     </div>
   );
@@ -65,9 +71,9 @@ function SummaryRow({
 
 function Note({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
-    <div className="flex items-start gap-3">
+    <div className="flex items-start gap-2.5 sm:gap-3">
       <span className="mt-0.5 shrink-0 text-[#C9BBA6]">{icon}</span>
-      <p className="m-0 text-sm leading-[1.55] text-[#C9BDAE] [&_strong]:font-medium [&_strong]:text-[#F2EBE0]">
+      <p className="m-0 text-[13px] leading-[1.5] sm:text-sm sm:leading-[1.55] text-[#C9BDAE] [&_strong]:font-medium [&_strong]:text-[#F2EBE0]">
         {children}
       </p>
     </div>
@@ -87,14 +93,17 @@ export default function BookingSummary({
   discountPercent,
 }: BookingSummaryProps) {
   const duration = formatDuration(durationMinutes);
-  const iconProps = { className: "h-5 w-5", strokeWidth: 1.6 };
-  const noteIconProps = { className: "h-[18px] w-[18px]", strokeWidth: 1.6 };
+  const iconProps = { className: "h-4 w-4 sm:h-5 sm:w-5", strokeWidth: 1.6 };
+  const noteIconProps = {
+    className: "h-4 w-4 sm:h-[18px] sm:w-[18px]",
+    strokeWidth: 1.6,
+  };
   const hasPrice = price !== null && price !== undefined && price !== "";
   const hasDiscount = Boolean(discountPercent) && mode === "stripe";
 
   return (
-    <div className="flex flex-col gap-6 font-gillSans">
-      <dl className="m-0 rounded-[14px] border border-[#3A312A] bg-[#241E1A] px-4 py-1 sm:px-5 sm:py-1.5">
+    <div className="flex flex-col gap-4 font-gillSans sm:gap-6">
+      <dl className="m-0 rounded-[14px] border border-[#3A312A] bg-[#241E1A] px-3 py-0.5 sm:px-5 sm:py-1.5">
         <SummaryRow
           icon={<CalendarDays {...iconProps} />}
           label="Date"
@@ -169,13 +178,13 @@ export default function BookingSummary({
       {showUpsell && (
         <Link
           href="/patient/plan-selection/plans"
-          className="group flex items-center gap-3 rounded-xl bg-[#352D27] px-4 py-3.5 no-underline transition-colors hover:bg-[#3E352E]"
+          className="group flex items-center gap-2.5 rounded-xl bg-[#352D27] px-3 py-2.5 no-underline transition-colors hover:bg-[#3E352E] sm:gap-3 sm:px-4 sm:py-3.5"
         >
           <Star
-            className="h-[18px] w-[18px] shrink-0 text-[#E8DCC8]"
+            className="h-4 w-4 shrink-0 text-[#E8DCC8] sm:h-[18px] sm:w-[18px]"
             strokeWidth={1.6}
           />
-          <span className="flex-1 text-sm leading-[1.4] text-[#C9BDAE]">
+          <span className="flex-1 text-[13px] leading-[1.4] text-[#C9BDAE] sm:text-sm">
             <b className="font-medium text-[#F2EBE0]">
               Get plan pricing on your Wellness appointments by purchasing a membership plan.
             </b>{" "}

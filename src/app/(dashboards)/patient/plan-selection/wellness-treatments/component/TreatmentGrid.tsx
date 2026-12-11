@@ -14,12 +14,15 @@ interface TreatmentGridProps {
   treatments: TTreatment[];
   practitionerIdByTreatment: Record<number, string | null>;
   children?: ReactNode;
+  after?: ReactNode;
 }
 
 export default async function TreatmentGridWrapper({
   children,
+  after,
 }: {
   children?: ReactNode;
+  after?: ReactNode;
 }) {
   const [treatmentsResponse, practitionersResponse] = await Promise.all([
     getTreatments(),
@@ -41,6 +44,7 @@ export default async function TreatmentGridWrapper({
       <>
         <NoContent1 text={text} appointmentFlow={true} />
         <div className="mt-6 empty:hidden">{children}</div>
+        <div className="mt-6 empty:hidden">{after}</div>
       </>
     );
   }
@@ -67,6 +71,7 @@ export default async function TreatmentGridWrapper({
     <TreatmentGrid
       treatments={treatments}
       practitionerIdByTreatment={practitionerIdByTreatment}
+      after={after}
     >
       {children}
     </TreatmentGrid>
@@ -75,12 +80,14 @@ export default async function TreatmentGridWrapper({
 
 /**
  * Hyperbaric first, then the other Dentally treatments, then `children`
- * (the admin treatments), then the Contrast Sessions last.
+ * (the admin treatments), then the Contrast Sessions, then `after`
+ * (Breathwork) last.
  */
 export function TreatmentGrid({
   treatments,
   practitionerIdByTreatment,
   children,
+  after,
 }: TreatmentGridProps) {
   const top = [
     ...treatments.filter((t) => t.id === HYPERBARIC_TREATMENT_ID),
@@ -109,6 +116,7 @@ export function TreatmentGrid({
       {renderCards(top)}
       <div className="empty:hidden">{children}</div>
       {renderCards(contrast)}
+      <div className="empty:hidden">{after}</div>
     </div>
   );
 }

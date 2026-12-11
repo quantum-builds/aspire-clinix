@@ -60,7 +60,10 @@ export default function CustomConfirmationModal({
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          className="fixed inset-0 z-50 flex items-center justify-center px-4"
+          className={cn(
+            "fixed inset-0 z-50 flex items-center justify-center",
+            isDark ? "px-3 py-4 sm:px-4" : "px-4",
+          )}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -79,7 +82,7 @@ export default function CustomConfirmationModal({
             className={cn(
               "relative",
               isDark
-                ? "w-full max-w-[520px] rounded-[28px] border border-white/15 bg-[#2D261F] px-6 py-8 text-center sm:px-8 sm:py-10"
+                ? "max-h-[calc(100dvh-2rem)] w-full max-w-[520px] overflow-y-auto overscroll-contain rounded-[22px] border border-white/15 bg-[#2D261F] px-4 py-5 text-center sm:rounded-[28px] sm:px-8 sm:py-10"
                 : "w-[520px] rounded-2xl bg-dashboardBarBackground px-6 py-8 shadow-lg dark:bg-neutral-900",
             )}
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -94,22 +97,22 @@ export default function CustomConfirmationModal({
                 aria-label="Close"
                 onClick={onClose}
                 disabled={isPending}
-                className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full text-[#B5A99A] transition-colors hover:bg-[#352D27] hover:text-[#F2EBE0] disabled:opacity-50"
+                className="absolute right-2 top-2 flex h-9 w-9 items-center justify-center sm:right-4 sm:top-4 sm:h-11 sm:w-11 rounded-full text-[#B5A99A] transition-colors hover:bg-[#352D27] hover:text-[#F2EBE0] disabled:opacity-50"
               >
-                <X className="h-5 w-5" strokeWidth={1.6} />
+                <X className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={1.6} />
               </button>
             )}
 
             {/* Title & Description */}
             {hasCustomContent ? (
-              <div className="flex w-full flex-col gap-6 text-left">
-                <div className="flex flex-col gap-1.5 pr-8">
+              <div className="flex w-full flex-col gap-4 text-left sm:gap-6">
+                <div className="flex flex-col gap-1 pr-8 sm:gap-1.5">
                   {eyebrow && (
-                    <p className="font-gillSans text-xs uppercase tracking-[0.16em] text-[#B5A99A]">
+                    <p className="font-gillSans text-[10px] uppercase tracking-[0.16em] text-[#B5A99A] sm:text-xs">
                       {eyebrow}
                     </p>
                   )}
-                  <h2 className="font-[family-name:var(--font-cormorant)] text-[32px] font-semibold leading-[1.1] text-[var(--wt-name)] sm:text-[38px]">
+                  <h2 className="font-[family-name:var(--font-cormorant)] text-[22px] font-semibold leading-[1.1] text-[var(--wt-name)] sm:text-[38px]">
                     {title}
                   </h2>
                 </div>
@@ -123,7 +126,7 @@ export default function CustomConfirmationModal({
                   className={cn(
                     "text-center",
                     isDark
-                      ? "font-[family-name:var(--font-cormorant)] text-[30px] font-normal leading-[36px] tracking-[0.9px] text-[var(--wt-name)] sm:text-[36px] sm:leading-[40px]"
+                      ? "font-[family-name:var(--font-cormorant)] text-[22px] font-normal leading-[28px] tracking-[0.9px] text-[var(--wt-name)] sm:text-[36px] sm:leading-[40px]"
                       : "text-2xl font-semibold text-green",
                   )}
                 >
@@ -133,7 +136,7 @@ export default function CustomConfirmationModal({
                   className={cn(
                     "text-center",
                     isDark
-                      ? "font-gillSans text-base leading-7 text-[var(--wt-desc)] sm:text-lg"
+                      ? "font-gillSans text-sm leading-6 text-[var(--wt-desc)] sm:text-lg sm:leading-7"
                       : "text-neutral-600 dark:text-neutral-400",
                   )}
                 >
@@ -144,13 +147,15 @@ export default function CustomConfirmationModal({
             )}
 
             {/* Divider (dark only) */}
-            {isDark && <div className="mt-8 h-px w-full bg-white/10" />}
+            {isDark && <div className="mt-4 h-px w-full bg-white/10 sm:mt-8" />}
 
             {/* Footer Actions */}
             <div
               className={cn(
                 "flex justify-center gap-3",
-                isDark ? "mt-8 flex-col-reverse sm:flex-row" : "mt-5",
+                isDark
+                  ? "mt-4 flex-col-reverse gap-2 sm:mt-8 sm:flex-row sm:gap-3"
+                  : "mt-5",
               )}
             >
               <CustomButton

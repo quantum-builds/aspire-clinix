@@ -38,10 +38,16 @@ export default function WellnessTreatmentsPage() {
           <div className="mx-auto mt-10 w-full">
             <Suspense fallback={<TreatmentGridSkeleton />}>
               {/* Admin treatments sit between the Dentally ones and the
-                  Contrast Sessions, which are listed last. */}
-              <TreatmentGridWrapper>
+                  Contrast Sessions; Breathwork is listed last of all. */}
+              <TreatmentGridWrapper
+                after={
+                  <Suspense fallback={null}>
+                    <DbTreatmentGrid breathwork="only" />
+                  </Suspense>
+                }
+              >
                 <Suspense fallback={null}>
-                  <DbTreatmentGrid />
+                  <DbTreatmentGrid breathwork="exclude" />
                 </Suspense>
               </TreatmentGridWrapper>
             </Suspense>
