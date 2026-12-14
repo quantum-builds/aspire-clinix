@@ -165,6 +165,18 @@ export const ENDPOINTS = {
     getAll: "/api/wellness-treatments",
   },
 
+  qrCodes: {
+    getAll: "/api/qr-codes",
+    create: "/api/qr-codes",
+    get: (id: string) => `/api/qr-codes/${id}`,
+    update: (id: string) => `/api/qr-codes/${id}`,
+    archive: (id: string) => `/api/qr-codes/${id}`,
+    destinations: (id: string) => `/api/qr-codes/${id}/destinations`,
+    download: (id: string) => `/api/qr-codes/${id}/download`,
+    regenerate: (id: string) => `/api/qr-codes/${id}/regenerate`,
+    stats: (id: string) => `/api/qr-codes/${id}/stats`,
+  },
+
   sessions: {
     create: "/api/sessions",
   },

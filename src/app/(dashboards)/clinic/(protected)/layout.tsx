@@ -61,6 +61,11 @@ const SIDEBAR_CONTENT: SidebarPage[] = [
     icon: "stethoscope" ,
     href: "/clinic/treatments",
   },
+  {
+    name: "QR Codes",
+    icon: "qr",
+    href: "/clinic/qr-codes",
+  },
 ];
 
 export default async function ClinicLayout({

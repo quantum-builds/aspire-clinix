@@ -8,7 +8,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { SidebarPage } from "@/types/common";
 import CustomButton from "./custom-components/CustomButton";
-import { ChartColumn, Stethoscope } from "lucide-react";
+import { ChartColumn, QrCode, Stethoscope } from "lucide-react";
 
 interface SideBarProps {
   sideBarContnent: SidebarPage[];
@@ -135,6 +135,11 @@ export default function Sidebar({ sideBarContnent }: SideBarProps) {
                         size={20}
                         className="mr-2"
                       />
+                    ) : section.icon === "qr" ? (
+                      <QrCode
+                        size={20}
+                        className="mr-2"
+                      />
                     ) : (
                       <Image
                         src={section.icon}
@@ -179,6 +184,11 @@ export default function Sidebar({ sideBarContnent }: SideBarProps) {
                           >
                             {page.icon === "stethoscope" ? (
                               <Stethoscope
+                                size={16}
+                                className="mr-2"
+                              />
+                            ) : page.icon === "qr" ? (
+                              <QrCode
                                 size={16}
                                 className="mr-2"
                               />
