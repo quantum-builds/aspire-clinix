@@ -26,7 +26,6 @@ const MEMBERSHIP_PLANS = [
       "Any 4 treatments per month (up to 2 hyperbaric)",
       "VIP access to special events",
       "1 guest pass",
-      "1 complimentary breathwork session",
     ],
   },
   {
@@ -37,7 +36,7 @@ const MEMBERSHIP_PLANS = [
       "Any 8 treatments per month (up to 4 hyperbaric)",
       "VIP access to special events",
       "2 guest passes",
-      "2 complimentary breathwork sessions",
+      "1 breathwork session",
     ],
   },
   {
@@ -45,10 +44,11 @@ const MEMBERSHIP_PLANS = [
     name: "Unlimited",
     price: "£785",
     features: [
-      "Unlimited treatments, with up to 8 hyperbaric sessions per month",
+      "Unlimited treatments (up to 8 hyperbaric sessions)",
       "VIP access to special events",
       "3 guest passes",
-      "3 complimentary breathwork sessions",
+      "1 breathwork sessions",
+      "1 hygienist visit after 12 months of membership",
     ],
   },
 ];
