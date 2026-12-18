@@ -20,7 +20,6 @@ export const toSnake = (obj: any): any => {
       result[snakeKey] = toSnake(obj[key]);
       return result;
     }, {});
-    console.log("[toSnake] Converted:", JSON.stringify(obj), "->", JSON.stringify(result));
     return result;
   }
   return obj;

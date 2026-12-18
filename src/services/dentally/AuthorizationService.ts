@@ -58,6 +58,5 @@ export const { mutate: getAToken, isPending: LoadingGetAToken } = useMutation({
     console.error("Error in getting a token:", error);
   },
   onSuccess: (data) => {
-    console.log("Token retrieved successfully:", data);
   },
 });

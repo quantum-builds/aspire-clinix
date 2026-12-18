@@ -63,7 +63,7 @@ function LoginContent() {
         },
         onError: (error) => {
           const msg = getAxiosErrorMessage(error);
-          showToast("error", "Verification failed. Please try again later.");
+          showToast("error", msg);
         },
       },
     );

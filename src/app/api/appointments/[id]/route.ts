@@ -315,7 +315,6 @@ export async function GET(req: NextRequest) {
     }
 
     const response = await getAppointment(appointmentId);
-    console.log("Response from getAppointment:", response);
 
     if (response.isError) {
       return response.response;

@@ -39,6 +39,12 @@ function LoadingFallback() {
 function OtpVerificationForm() {
   const searchParams = useSearchParams();
   const email = searchParams.get("email");
+  const redirectTo = searchParams.get("redirectTo");
+  // Only paths on this site: "//host" would leave it.
+  const destination =
+    redirectTo?.startsWith("/") && !redirectTo.startsWith("//")
+      ? redirectTo
+      : "/clinic";
   const router = useRouter();
   const { mutate: login, isPending: isCreate } = loginMutation();
 
@@ -64,7 +70,7 @@ function OtpVerificationForm() {
       {
         onSuccess: () => {
           showToast("success", "Admin Login successfully");
-          router.replace("/clinic");
+          router.replace(destination);
         },
         onError: (error) => {
           const msg = getAxiosErrorMessage(error);

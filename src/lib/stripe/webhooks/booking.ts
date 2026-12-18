@@ -109,7 +109,7 @@ export async function onWellnessAppointmentPaid(
     return ok("Dentally appointment already created");
   }
 
-  console.log("Creating Dentally appointment:", session.id, appointmentData);
+  console.log("Creating Dentally appointment:", session.id);
 
   const result = await createAppointment(appointmentData);
 

@@ -1,4 +1,3 @@
-import sendgrid from "@/config/sendgrid-config";
 import { TokenRoles } from "@/constants/UserRoles";
 import { getPractitioners } from "@/dentallyHelpers/practitioners";
 import prisma from "@/lib/db";
@@ -8,6 +7,12 @@ import { generateOtp } from "@/utils/generateOtp";
 import { NextRequest, NextResponse } from "next/server";
 import { otpEmailHtml } from "@/constants/referralEmailTemplates";
 import { sendEmail } from "@/lib/emailService";
+import {
+  TOO_MANY_OTP_REQUESTS,
+  clearFailedLogins,
+  getClientIp,
+  isOtpRequestLimited,
+} from "@/lib/otpGuard";
 
 /**
  * @swagger
@@ -88,8 +93,14 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (await isOtpRequestLimited("dentist", email, getClientIp(req.headers))) {
+      return NextResponse.json(
+        createResponse(false, TOO_MANY_OTP_REQUESTS, null),
+        { status: 429 },
+      );
+    }
+
     const response = await getPractitioners();
-    console.log("getPractitioners form route", response);
 
     if (response.isError) {
       return NextResponse.json(
@@ -110,7 +121,6 @@ export async function POST(req: NextRequest) {
         practitioner?.gdcNumber?.trim?.().toLowerCase?.() ===
           normalizedGdcNumber,
     );
-    console.log("filteredPractitioners", filteredPractitioners);
 
     let dbDentist = null;
 
@@ -152,10 +162,6 @@ export async function POST(req: NextRequest) {
       }
 
       const matchedPractitioner = filteredPractitioners[0];
-      console.log(
-        "[Practitioner Verify] matchedPractitioner ",
-        matchedPractitioner,
-      );
 
       const existingDentist = await prisma.dentist.findUnique({
         where: {
@@ -163,10 +169,6 @@ export async function POST(req: NextRequest) {
           gdcNo: normalizedGdcNumber,
         },
       });
-
-      console.log("existingDentist", existingDentist);
-
-      console.log("dentist is ", JSON.stringify(matchedPractitioner));
 
       if (!existingDentist) {
         dbDentist = await prisma.dentist.create({
@@ -205,6 +207,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // A new code starts with a fresh set of attempts.
+    await clearFailedLogins("dentist", dbDentist.email);
+
     const html = otpEmailHtml(dbDentist.otp, fullName);
 
    
@@ -227,7 +232,10 @@ export async function POST(req: NextRequest) {
       { status: 200 },
     );
   } catch (error) {
-    console.log("Error in verifying email ", error);
+    console.error(
+      "[practitioner verify] failed:",
+      error instanceof Error ? error.name : "unknown error",
+    );
     const errorMessage = error instanceof Error ? error.message : String(error);
     return NextResponse.json(createResponse(false, errorMessage, null), {
       status: 500,

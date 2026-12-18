@@ -25,7 +25,6 @@ import { TPractice } from "@/types/practice";
 import { getAxiosErrorMessage } from "@/utils/getAxiosErrorMessage";
 import CustomPopover from "@/app/(dashboards)/components/custom-components/Popover";
 import Dropdown from "@/app/(dashboards)/components/custom-components/DropDown";
-import { useSendEmail } from "@/services/EmailService";
 import {
   referralAdminEmail,
   referralRegisteredDentistEmail,
@@ -233,7 +232,6 @@ export default function ReferralForm({ practices }: ReferralFormProps) {
 
   const handleUploadClick = () => fileInputRef.current?.click();
 
-  const { mutate: sendEmailWithAttachment, isPending } = useSendEmail();
 
   const onSubmit = async (formData: FormData) => {
     console.log("Form submission started with data:", formData);
@@ -928,7 +926,7 @@ export default function ReferralForm({ practices }: ReferralFormProps) {
             <CustomButton
               text="Cancel"
               disabled={
-                creatingReferralFormLoader || uplaodFileLoader || isPending
+                creatingReferralFormLoader || uplaodFileLoader
               }
               handleOnClick={() => reset()}
               className="text-[#A3A3A3] bg-gray  shadow-none hover:bg-lightGray font-medium text-2xl  h-14"
@@ -938,10 +936,10 @@ export default function ReferralForm({ practices }: ReferralFormProps) {
               type="submit"
               className="text-2xl font-medium h-14"
               disabled={
-                creatingReferralFormLoader || uplaodFileLoader || isPending
+                creatingReferralFormLoader || uplaodFileLoader
               }
               loading={
-                creatingReferralFormLoader || uplaodFileLoader || isPending
+                creatingReferralFormLoader || uplaodFileLoader
               }
             />
           </div>

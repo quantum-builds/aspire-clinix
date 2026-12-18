@@ -6,6 +6,49 @@ import { TokenRoles } from "@/constants/UserRoles";
 import { DentistRole } from "@prisma/client";
 import { getSessionCookieConfig } from "@/lib/authToken";
 import { getPanelOrigin, type Panel } from "@/lib/panels";
+import { generateOtp } from "@/utils/generateOtp";
+import { otpEmailHtml } from "@/constants/referralEmailTemplates";
+import { sendEmail } from "@/lib/emailService";
+import {
+  TOO_MANY_ATTEMPTS,
+  INCORRECT_CODE,
+  TOO_MANY_WRONG_CODES,
+  CODE_NOT_VALID,
+  TOO_MANY_OTP_REQUESTS,
+  isOtpRequestLimited,
+  clearFailedLogins,
+  getClientIp,
+  isAccountBlocked,
+  isLoginBlocked,
+  recordFailedLogin,
+} from "@/lib/otpGuard";
+
+// Counts a wrong one-time code. When the account has used up its attempts the
+// code is cancelled, so a new one has to be requested.
+async function recordWrongOtp(
+  scope: string,
+  email: string,
+  ip: string,
+  cancelCode: () => Promise<unknown>,
+) {
+  if (!(await recordFailedLogin(scope, email, ip))) return false;
+  try {
+    await cancelCode();
+  } catch {
+    console.error(`[auth] could not cancel the ${scope} code`);
+  }
+  await clearFailedLogins(scope, email);
+  return true;
+}
+
+/**
+ * The message for a refused code. `hadActiveCode` is false when there was
+ * nothing to guess against (expired, used, cancelled, or no such account).
+ */
+function refusedCodeMessage(hadActiveCode: boolean, cancelled: boolean) {
+  if (!hadActiveCode) return CODE_NOT_VALID;
+  return cancelled ? TOO_MANY_WRONG_CODES : INCORRECT_CODE;
+}
 
 export const authOptions: AuthOptions = {
   providers: [
@@ -19,12 +62,7 @@ export const authOptions: AuthOptions = {
         otp: { label: "Otp", type: "otp" },
         role: { label: "Role", type: "role" },
       },
-      async authorize(credentials) {
-        console.log(
-          "[AUTH DEBUG] Authorization started with role:",
-          credentials?.role,
-        );
-
+      async authorize(credentials, req) {
         if (!credentials?.role)
           throw new Error("Password and role are required");
 
@@ -58,61 +96,72 @@ export const authOptions: AuthOptions = {
         let user = null;
 
         if (role === TokenRoles.ADMIN) {
-          console.log("[ADMIN LOGIN DEBUG] Finding admin with email:", email);
+          const ip = getClientIp(req?.headers);
+          // Wrong passwords are counted per email and address together, so
+          // a stranger guessing at an admin's email is held back without
+          // locking the real admin out.
+          const attemptKey = `${email}|${ip}`;
+          if (
+            (await isLoginBlocked(ip)) ||
+            (await isAccountBlocked("admin", attemptKey))
+          ) {
+            throw new Error(TOO_MANY_ATTEMPTS);
+          }
+
           user = await prisma.admin.findUnique({ where: { email } });
           if (!user) {
-            console.log(
-              "[ADMIN LOGIN DEBUG] No admin found, checking pendingAdmin table for:",
-              email,
-            );
             const pendingAdmin = await prisma.pendingAdmin.findUnique({
               where: { email },
             });
             if (!pendingAdmin) {
-              console.error(
-                "[ADMIN LOGIN DEBUG] No pendingAdmin account found with email:",
-                email,
-              );
+              await recordFailedLogin("admin", attemptKey, ip);
               throw new Error("No account found");
             }
 
-            console.log(
-              "[ADMIN LOGIN DEBUG] PendingAdmin found, verifying password",
-            );
             const isValid = await verifyPassword(
               password,
               pendingAdmin.password,
             );
             if (!isValid) {
-              console.error(
-                "[ADMIN LOGIN DEBUG] PendingAdmin password verification failed",
-              );
+              await recordFailedLogin("admin", attemptKey, ip);
               throw new Error("Invalid credentials");
             }
 
             throw new Error("PENDING_ADMIN");
           }
 
-          console.log("[ADMIN LOGIN DEBUG] Admin found, verifying password");
           const isValid = await verifyPassword(password, user.password);
           if (!isValid) {
-            console.error("[ADMIN LOGIN DEBUG] Password verification failed");
+            await recordFailedLogin("admin", attemptKey, ip);
             throw new Error("Invalid credentials");
           }
 
-          return {
-            id: String(user.id),
-            email: user.email,
-            role: TokenRoles.ADMIN,
-            name: user.fullName,
-            image: user.fileUrl,
-          };
+          await clearFailedLogins("admin", attemptKey);
+
+          // Second step: the password alone does not start a session. A
+          // one-time code goes to the admin's own address and is entered on
+          // the code screen, which signs in through the "otp" provider.
+          if (await isOtpRequestLimited("admin", user.email, ip)) {
+            throw new Error(TOO_MANY_OTP_REQUESTS);
+          }
+          const code = generateOtp();
+          await prisma.admin.update({
+            where: { id: user.id },
+            data: {
+              otp: code,
+              otpInvalidationTime: new Date(Date.now() + 15 * 60 * 1000),
+            },
+          });
+          await clearFailedLogins("admin-otp", user.email);
+          await sendEmail({
+            to: user.email,
+            subject: "Your Aspire OTP code",
+            html: otpEmailHtml(code, user.fullName),
+          });
+
+          throw new Error("ADMIN_OTP_REQUIRED");
         }
 
-        console.error(
-          "[AUTH ERROR] Unhandled authorization scenario - all role checks failed. Role was:",
-          role,
-        );
         throw new Error("Invalid credentials");
       },
     }),
@@ -126,7 +175,7 @@ export const authOptions: AuthOptions = {
         password: { label: "Password", type: "password" },
       },
 
-      async authorize(credentials) {
+      async authorize(credentials, req) {
         if (!credentials) {
           throw new Error("Missing credentials");
         }
@@ -145,12 +194,61 @@ export const authOptions: AuthOptions = {
           throw new Error("OTP is required");
         }
 
+        const ip = getClientIp(req?.headers);
+        if (await isLoginBlocked(ip)) {
+          throw new Error(TOO_MANY_ATTEMPTS);
+        }
+
         if (role === TokenRoles.ADMIN) {
 
           let pendingAdmin;
           const existingAdmin = await prisma.admin.findUnique({
             where: { email },
           });
+
+          // Second step of an admin login: the code sent after a correct
+          // password.
+          if (existingAdmin) {
+            const adminId = existingAdmin.id;
+            if (
+              !existingAdmin.otp ||
+              existingAdmin.otp !== otp ||
+              !existingAdmin.otpInvalidationTime ||
+              existingAdmin.otpInvalidationTime < new Date()
+            ) {
+              const hadActiveCode =
+                !!existingAdmin.otp &&
+                !!existingAdmin.otpInvalidationTime &&
+                existingAdmin.otpInvalidationTime >= new Date();
+              const cancelled = await recordWrongOtp("admin-otp", email, ip, () =>
+                prisma.admin.update({
+                  where: { id: adminId },
+                  data: { otp: null, otpInvalidationTime: null },
+                }),
+              );
+              throw new Error(refusedCodeMessage(hadActiveCode, cancelled));
+            }
+
+            // A code works once: clearing it only succeeds for the first
+            // login that presents it.
+            const used = await prisma.admin.updateMany({
+              where: { id: adminId, otp },
+              data: { otp: null, otpInvalidationTime: null },
+            });
+            if (used.count !== 1) {
+              throw new Error(CODE_NOT_VALID);
+            }
+            await clearFailedLogins("admin-otp", email);
+
+            return {
+              id: String(existingAdmin.id),
+              email: existingAdmin.email,
+              role: TokenRoles.ADMIN,
+              name: existingAdmin.fullName,
+              image: existingAdmin.fileUrl,
+            };
+          }
+
           if (!existingAdmin) {
              pendingAdmin = await prisma.pendingAdmin.findUnique({
               where: { email },
@@ -158,11 +256,23 @@ export const authOptions: AuthOptions = {
           }
 
           if (!pendingAdmin) {
-            throw new Error("No pending registration found for this email.");
+            await recordFailedLogin("pending-admin", email, ip);
+            throw new Error(CODE_NOT_VALID);
           }
 
-          if (pendingAdmin.otp !== otp) {
-            throw new Error("Invalid OTP.");
+          if (!pendingAdmin.otp || pendingAdmin.otp !== otp) {
+            const pendingAdminId = pendingAdmin.id;
+            const hadActiveCode =
+              !!pendingAdmin.otp &&
+              !!pendingAdmin.otpInvalidationTime &&
+              pendingAdmin.otpInvalidationTime >= new Date();
+            const cancelled = await recordWrongOtp("pending-admin", email, ip, () =>
+              prisma.pendingAdmin.update({
+                where: { id: pendingAdminId },
+                data: { otp: null, otpInvalidationTime: null },
+              }),
+            );
+            throw new Error(refusedCodeMessage(hadActiveCode, cancelled));
           }
 
           if (
@@ -184,6 +294,7 @@ export const authOptions: AuthOptions = {
             await tx.pendingAdmin.delete({ where: { id: pendingAdmin.id } });
             return created;
           });
+          await clearFailedLogins("pending-admin", email);
 
           return {
             id: String(newAdmin.id),
@@ -194,71 +305,51 @@ export const authOptions: AuthOptions = {
             isPendingAdmin: true,
           };
         } else if (role === TokenRoles.PATIENT) {
-          const { email, otp } = credentials;
-          console.log("[PATIENT LOGIN DEBUG] Credentials received:", {
-            email,
-            otp,
-            role,
-          });
-
           let patient = null;
 
           try {
-            console.log(
-              "[PATIENT LOGIN DEBUG] Finding patient with email:",
-              email,
-            );
             patient = await prisma.patient.findFirst({
               where: { email, otp },
             });
-            console.log("[PATIENT LOGIN DEBUG] Patient found:", {
-              id: patient?.id,
-              name: patient?.name,
-              email: patient?.email,
-              otpStored: patient?.otp,
-              otpInvalidationTime: patient?.otpInvalidationTime,
-            });
-          } catch (error) {
-            console.error(
-              "[PATIENT LOGIN DEBUG] Error in getting patient:",
-              error,
-            );
+          } catch {
+            console.error("[auth] patient lookup failed");
             throw new Error(`Error in getting patient`);
           }
           if (!patient) {
-            console.error(
-              "[PATIENT LOGIN DEBUG] No patient account found with email:",
-              email,
+            // Unknown email or wrong code: both count as a failed attempt.
+            const activeCodes = await prisma.patient.count({
+              where: {
+                email,
+                otp: { not: null },
+                otpInvalidationTime: { gte: new Date() },
+              },
+            });
+            const cancelled = await recordWrongOtp("patient", email, ip, () =>
+              prisma.patient.updateMany({
+                where: { email },
+                data: { otp: null, otpInvalidationTime: null },
+              }),
             );
-            throw new Error("No account found");
+            throw new Error(refusedCodeMessage(activeCodes > 0, cancelled));
           }
 
-          // Validate OTP
-          console.log("[PATIENT LOGIN DEBUG] Validating OTP:", {
-            providedOtp: otp,
-            storedOtp: patient.otp,
-            otpMatch: patient.otp === otp,
-            otpInvalidationTime: patient.otpInvalidationTime,
-            currentTime: new Date(),
-            isExpired: patient.otpInvalidationTime
-              ? patient.otpInvalidationTime < new Date()
-              : "no time",
-          });
-
           if (
-            patient.otp !== otp ||
             !patient.otpInvalidationTime ||
             patient.otpInvalidationTime < new Date()
           ) {
-            console.error("[PATIENT LOGIN DEBUG] OTP validation failed");
-            throw new Error("Invalid Otp");
+            throw new Error(CODE_NOT_VALID);
           }
 
-          console.log("[PATIENT LOGIN DEBUG] Patient login successful for:", {
-            dentallyId: patient.dentallyId,
-            email: patient.email,
-            name: patient.name,
+          // A code works once: clearing it only succeeds for the first login
+          // that presents it.
+          const used = await prisma.patient.updateMany({
+            where: { id: patient.id, otp },
+            data: { otp: null, otpInvalidationTime: null },
           });
+          if (used.count !== 1) {
+            throw new Error(CODE_NOT_VALID);
+          }
+          await clearFailedLogins("patient", email);
 
           return {
             id: String(patient.dentallyId),
@@ -269,61 +360,51 @@ export const authOptions: AuthOptions = {
           };
         }
         if (role !== TokenRoles.ADMIN && role !== TokenRoles.PATIENT) {
-          const { email, otp } = credentials;
-          console.log("[DENTIST LOGIN DEBUG] Credentials received:", {
-            email,
-            otp,
-            role,
-          });
-
           let dentist = null;
 
           try {
-            console.log(
-              "[DENTIST LOGIN DEBUG] Finding dentist with email:",
-              email,
-            );
             dentist = await prisma.dentist.findUnique({ where: { email } });
-            console.log("[DENTIST LOGIN DEBUG] Dentist found:", {
-              id: dentist?.id,
-              role: dentist?.role,
-              email: dentist?.email,
-            });
-          } catch (error) {
-            console.error(
-              "[DENTIST LOGIN DEBUG] Error in getting dentist with email:",
-              email,
-              error,
-            );
-            throw new Error(`Error in getting dentist with email ${email}`);
+          } catch {
+            console.error("[auth] dentist lookup failed");
+            throw new Error("Error in getting dentist");
           }
           if (!dentist) {
-            console.error(
-              "[DENTIST LOGIN DEBUG] No dentist account found with email:",
-              email,
-            );
-            throw new Error("No account found");
+            await recordFailedLogin("dentist", email, ip);
+            throw new Error(CODE_NOT_VALID);
           }
 
-          console.log("[DENTIST LOGIN DEBUG] Validating OTP:", {
-            providedOtp: otp,
-            storedOtp: dentist.otp,
-            otpInvalidationTime: dentist.otpInvalidationTime,
-          });
+          const dentistId = dentist.id;
           if (
+            !dentist.otp ||
             dentist.otp !== otp ||
             !dentist.otpInvalidationTime ||
             dentist.otpInvalidationTime < new Date()
           ) {
-            console.error("[DENTIST LOGIN DEBUG] OTP validation failed");
-            throw new Error("Invalid Otp");
+            const hadActiveCode =
+              !!dentist.otp &&
+              !!dentist.otpInvalidationTime &&
+              dentist.otpInvalidationTime >= new Date();
+            const cancelled = await recordWrongOtp("dentist", email, ip, () =>
+              prisma.dentist.update({
+                where: { id: dentistId },
+                data: { otp: null, otpInvalidationTime: null },
+              }),
+            );
+            throw new Error(refusedCodeMessage(hadActiveCode, cancelled));
           }
 
+          // A code works once: clearing it only succeeds for the first login
+          // that presents it.
+          const used = await prisma.dentist.updateMany({
+            where: { id: dentistId, otp },
+            data: { otp: null, otpInvalidationTime: null },
+          });
+          if (used.count !== 1) {
+            throw new Error(CODE_NOT_VALID);
+          }
+          await clearFailedLogins("dentist", email);
+
           const fullName = `${dentist.firstName} ${dentist.lastName}`.trim();
-          console.log(
-            "[DENTIST LOGIN DEBUG] Dentist login successful for:",
-            fullName,
-          );
           return {
             id: String(
               dentist.role === DentistRole.DENTALLY_PRACTITIONER &&
@@ -350,14 +431,7 @@ export const authOptions: AuthOptions = {
   secret: process.env.NEXTAUTH_SECRET,
   callbacks: {
     async jwt({ token, user }) {
-      console.log("[AUTH JWT CALLBACK] JWT callback triggered");
       if (user) {
-        console.log("[AUTH JWT CALLBACK] Adding user to token:", {
-          userId: user.id,
-          email: user.email,
-          role: user.role,
-          isPendingAdmin: user.isPendingAdmin,
-        });
         token.id = user.id;
         token.email = user.email;
         token.role = user.role;
@@ -368,10 +442,6 @@ export const authOptions: AuthOptions = {
       return token;
     },
     async session({ session, token }) {
-      console.log(
-        "[AUTH SESSION CALLBACK] Session callback triggered with role:",
-        token.role,
-      );
       if (session.user) {
         session.user.id = token.id as string;
         session.user.email = token.email as string;

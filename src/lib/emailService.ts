@@ -51,10 +51,13 @@ export async function sendEmail({
       replyTo,
     });
     if (error) {
-      console.error(`[EmailService] Resend rejected email to ${to}:`, error);
+      console.error("[EmailService] Resend rejected an email:", error);
     }
   } catch (err) {
-    console.error(`[EmailService] Failed to send to ${to}:`, err);
+    console.error(
+      "[EmailService] Failed to send an email:",
+      err instanceof Error ? err.name : "unknown error",
+    );
   }
 }
 

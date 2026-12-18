@@ -23,7 +23,6 @@ export const usePatchAdmin = () => {
     }: {
       partialAdmin: Partial<TAdminCreate>;
     }) => {
-      console.log("patient patient is ", partialAdmin);
       const response = await axiosInstance.patch(
         ENDPOINTS.admin.editAdmin,
         partialAdmin,

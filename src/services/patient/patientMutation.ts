@@ -79,11 +79,9 @@ export const getfamilyfembers = (familyId: string) => {
   return useQuery({
     queryKey: ["family-members", familyId],
     queryFn: async () => {
-      console.log("useGetFamilyMembers query called with familyId:", familyId);
       const response = await axiosInstance.get(
         ENDPOINTS.patient.familyMember(familyId),
       );
-      console.log("coming from our api:", JSON.stringify(response?.data?.data, null, 2));
 
       const responseData: Response<TFamilyMember[]> = response.data;
       return responseData.data;

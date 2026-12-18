@@ -111,62 +111,66 @@ export async function GET(req: NextRequest) {
       }));
 
     // ---- Debug logs: how names were broken down and scored ----
-    console.log("[SIMILAR-PATIENTS] settings", {
-      searchName,
-      words: searchWords.map((word) => ({ word, soundex: soundex(word) })),
-      threshold: NAME_MATCH_THRESHOLD,
-      maxMatches: MAX_NAME_MATCHES,
-      totalPatients: allPatients.length,
-    });
-
-    console.table(
-      scored.slice(0, 20).map((patient) => ({
-        id: patient.dentallyPatientId,
-        name: patient.name,
-        words: patient.words.join(" "),
-        match: patient.match,
-        score: patient.score,
+    // Local development only: this prints patient names, which must not
+    // reach the production logs.
+    if (process.env.NODE_ENV !== "production") {
+      console.log("[SIMILAR-PATIENTS] settings", {
+        searchName,
+        words: searchWords.map((word) => ({ word, soundex: soundex(word) })),
         threshold: NAME_MATCH_THRESHOLD,
-        kept: patient.score >= NAME_MATCH_THRESHOLD,
-      })),
-    );
+        maxMatches: MAX_NAME_MATCHES,
+        totalPatients: allPatients.length,
+      });
 
-    // Word-by-word detail for the top 5, plus an optional ?debugName= patient.
-    const debugName = searchParams.get("debugName")?.trim();
-    const debugWords = debugName
-      ? firstAndLastWords(normalizeName(debugName)).join(" ")
-      : "";
-    const debugPatients = debugName
-      ? scored.filter(
-          (patient) =>
-            String(patient.dentallyPatientId) === debugName ||
-            patient.words.join(" ") === debugWords,
-        )
-      : [];
+      console.table(
+        scored.slice(0, 20).map((patient) => ({
+          id: patient.dentallyPatientId,
+          name: patient.name,
+          words: patient.words.join(" "),
+          match: patient.match,
+          score: patient.score,
+          threshold: NAME_MATCH_THRESHOLD,
+          kept: patient.score >= NAME_MATCH_THRESHOLD,
+        })),
+      );
 
-    if (debugName && debugPatients.length === 0) {
+      // Word-by-word detail for the top 5, plus an optional ?debugName= patient.
+      const debugName = searchParams.get("debugName")?.trim();
+      const debugWords = debugName
+        ? firstAndLastWords(normalizeName(debugName)).join(" ")
+        : "";
+      const debugPatients = debugName
+        ? scored.filter(
+            (patient) =>
+              String(patient.dentallyPatientId) === debugName ||
+              patient.words.join(" ") === debugWords,
+          )
+        : [];
+
+      if (debugName && debugPatients.length === 0) {
+        console.log(
+          `[SIMILAR-PATIENTS] "${debugName}" not found among ${allPatients.length} active Dentally patients`,
+        );
+      }
+
+      const detailed = new Map<number, (typeof scored)[number]>();
+      for (const patient of [...scored.slice(0, MAX_NAME_MATCHES), ...debugPatients]) {
+        detailed.set(patient.dentallyPatientId, patient);
+      }
+
+      for (const patient of Array.from(detailed.values())) {
+        console.log(
+          `[SIMILAR-PATIENTS] "${patient.name}" (id ${patient.dentallyPatientId}) ` +
+            `score ${patient.score} ${patient.match}`,
+        );
+        console.table(explainWordMatches(searchWords, patient.words));
+      }
+
       console.log(
-        `[SIMILAR-PATIENTS] "${debugName}" not found among ${allPatients.length} active Dentally patients`,
+        `[SIMILAR-PATIENTS] ${topPatients.length} shown in the modal ` +
+          `(${aboveThreshold.length} above threshold, max ${MAX_NAME_MATCHES})`,
       );
     }
-
-    const detailed = new Map<number, (typeof scored)[number]>();
-    for (const patient of [...scored.slice(0, MAX_NAME_MATCHES), ...debugPatients]) {
-      detailed.set(patient.dentallyPatientId, patient);
-    }
-
-    for (const patient of Array.from(detailed.values())) {
-      console.log(
-        `[SIMILAR-PATIENTS] "${patient.name}" (id ${patient.dentallyPatientId}) ` +
-          `score ${patient.score} ${patient.match}`,
-      );
-      console.table(explainWordMatches(searchWords, patient.words));
-    }
-
-    console.log(
-      `[SIMILAR-PATIENTS] ${topPatients.length} shown in the modal ` +
-        `(${aboveThreshold.length} above threshold, max ${MAX_NAME_MATCHES})`,
-    );
 
     return NextResponse.json(
       createResponse(

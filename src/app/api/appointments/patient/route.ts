@@ -159,7 +159,6 @@ export async function GET(req: NextRequest) {
     : "UNBOUND"
     }));
 
-    console.log("[/api/appointments/patient] formattedAppointments", formattedAppointments);
 
     return NextResponse.json(
       createResponse(
