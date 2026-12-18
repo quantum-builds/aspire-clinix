@@ -1,3 +1,4 @@
+import { panelHref } from "@/lib/panels";
 import { cn } from "@/lib/utils";
 import { TPlan } from "@/types/common";
 import Button from "@/app/(dashboards)/components/Button";
@@ -71,7 +72,7 @@ export default function Card({
           </div>
         </div>
       ) : (
-        <Button text="Buy Now" href="/patient/plans" />
+        <Button text="Buy Now" href={panelHref("patient", "/plans")} />
       )}
     </div>
   );

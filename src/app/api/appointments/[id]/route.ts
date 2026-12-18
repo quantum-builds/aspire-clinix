@@ -4,7 +4,7 @@ import {
   getAppointment,
 } from "@/dentallyHelpers/appointment";
 import { createResponse } from "@/utils/createResponse";
-import { getToken } from "next-auth/jwt";
+import { getToken } from "@/lib/authToken";
 import { NextRequest, NextResponse } from "next/server";
 import { Appointment, AppointmentState } from "@/types/appointment";
 import prisma from "@/lib/db";

@@ -7,9 +7,8 @@ import NoContent1 from "@/app/(dashboards)/components/NoContent1";
 import { Patient } from "@/types/patient";
 import { TAppointmentDetail } from "@/types/appointment";
 import { getAppointment } from "@/services/appointments/appointmentQuery";
-import { authOptions } from "@/lib/auth";
+import { getPanelSession } from "@/lib/session";
 import { TokenRoles } from "@/constants/UserRoles";
-import { getServerSession } from "next-auth";
 
 interface ResourceGridWrapperProps {
   query: string;
@@ -28,7 +27,7 @@ export default async function ReportGridWrapper({
   appointmentId,
 }: ResourceGridWrapperProps) {
   const response: Response<TAppointmentDetail> = await getAppointment(appointmentId);
-  const session = await getServerSession(authOptions);
+  const session = await getPanelSession();
   const canDelete = session?.user.role === TokenRoles.DENTALLY_PRACTITIONER || session?.user.role === TokenRoles.ADMIN;
 
   if (

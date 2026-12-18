@@ -16,6 +16,7 @@ import { showToast } from "@/utils/defaultToastOptions";
 import { getAxiosErrorMessage } from "@/utils/getAxiosErrorMessage";
 import Link from "next/link";
 import { TokenRoles } from "@/constants/UserRoles";
+import { getLandingPath, getPanelForHost } from "@/lib/panels";
 import { safeRedirectPath } from "@/lib/safeRedirect";
 
 const otpSchema = z.object({
@@ -43,7 +44,6 @@ function OtpVerificationForm() {
   const router = useRouter();
   const patientEmail = searchParams.get("email") ?? "";
   const redirectTo = searchParams.get("redirectTo");
-  const destination = safeRedirectPath(redirectTo, "/patient");
 
   const { mutate: verifyOtp, isPending: isVerifying } = loginMutation();
 
@@ -73,7 +73,14 @@ function OtpVerificationForm() {
       {
         onSuccess: () => {
           showToast("success", "Patient Logged in Successfully");
-          router.replace(destination);
+          const isWellness =
+            getPanelForHost(window.location.host) === "wellness";
+          router.replace(
+            safeRedirectPath(
+              redirectTo,
+              isWellness ? getLandingPath("wellness") : "/patient",
+            ),
+          );
         },
         onError: (error) => {
           const errorMessage = getAxiosErrorMessage(error);

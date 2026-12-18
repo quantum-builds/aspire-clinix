@@ -68,7 +68,7 @@ export default async function PatientLayout({
       className={`font-inter text-dashboardTextBlack bg-dashboardBackground min-h-full grid grid-cols-[320px_1fr] grid-rows-[90px_1fr] overflow-hidden `}
     >
       <div className="row-span-2 border-r">
-        <Sidebar sideBarContnent={SIDEBAR_CONTENT} />
+        <Sidebar sideBarContnent={SIDEBAR_CONTENT} panel="patient" />
       </div>
 
       <div className="col-start-2 border-b">

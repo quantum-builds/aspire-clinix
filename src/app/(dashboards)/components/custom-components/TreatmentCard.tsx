@@ -13,6 +13,7 @@ import {
   parseTreatmentTimes,
   stripTreatmentTimes,
 } from "@/lib/treatment-times";
+import { panelHref } from "@/lib/panels";
 import { TTreatment } from "@/types/common";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
@@ -85,9 +86,12 @@ export default function TreatmentCard({
 
   // Practitioner and duration are worked out by the slots API, not the URL.
   const bookHref = practitionerId
-    ? `/patient/plan-selection/slot-selection?treatmentId=${treatment.id}${
-        type ? `&type=${type}` : ""
-      }`
+    ? panelHref(
+        "wellness",
+        `/slot-selection?treatmentId=${treatment.id}${
+          type ? `&type=${type}` : ""
+        }`,
+      )
     : null;
 
   return (

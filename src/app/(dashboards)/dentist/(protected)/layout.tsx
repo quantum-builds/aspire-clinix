@@ -8,9 +8,8 @@ import {
 import { SidebarPage } from "@/types/common";
 import Sidebar from "../../components/SideBar";
 import TopBar from "../../components/TopBar";
-import { getServerSession } from "next-auth";
 import { toTitleCase } from "@/utils/formatWords";
-import { authOptions } from "@/lib/auth";
+import { getPanelSession } from "@/lib/session";
 import TopBarWrapper from "../../components/TopBarWrapper";
 import { getDentist } from "@/services/dentist/dentistQuery";
 
@@ -111,7 +110,7 @@ export default async function DentistLayout({
   //   }
   // }
 
-  const session = await getServerSession(authOptions);
+  const session = await getPanelSession();
 
   const role = session?.user.role;
   const name = session?.user.name;
@@ -135,7 +134,7 @@ export default async function DentistLayout({
     <div className="font-inter text-dashboardTextBlack bg-dashboardBackground min-h-screen grid grid-cols-[320px_1fr] grid-rows-[90px_1fr]">
       {/* Sidebar */}
       <div className="row-span-2 border-r">
-        <Sidebar sideBarContnent={sidebarContent} />
+        <Sidebar sideBarContnent={sidebarContent} panel="dentist" />
       </div>
 
       {/* Topbar */}

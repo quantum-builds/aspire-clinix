@@ -2,8 +2,9 @@
 
 import { Suspense } from "react";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { usePanelPathname } from "@/hooks/usePanelPathname";
 
 const TREATMENTS_PATH = "/patient/plan-selection/wellness-treatments";
 const PLANS_PATH = "/patient/plan-selection/plans";
@@ -23,7 +24,7 @@ function getLoginHref(pathname: string, search: string) {
 
 function TopActions({ search }: { search: string }) {
   const { status } = useSession();
-  const pathname = usePathname();
+  const pathname = usePanelPathname("wellness");
   const isAuthenticated = status === "authenticated";
   const loginHref = getLoginHref(pathname, search);
   const secondaryAction = getSecondaryAction(pathname);

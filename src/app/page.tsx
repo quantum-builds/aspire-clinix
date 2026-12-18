@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { panelHref } from "@/lib/panels";
 
-const WELLNESS_BOOKING_HREF = "/patient/plan-selection/wellness-treatments";
+const WELLNESS_BOOKING_HREF = panelHref("wellness", "/wellness-treatments");
 
 export default function LandingPage() {
 

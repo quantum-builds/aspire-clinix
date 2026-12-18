@@ -17,7 +17,8 @@ import { getOrCreateStripeCustomer } from "@/lib/stripe/customer";
 import { isValidCuid } from "@/utils/typeValidUtils";
 import { Prisma } from "@prisma/client";
 import { notifyTreatmentSessionBooking } from "@/notifications/wellnessNotifications";
-import { getToken } from "next-auth/jwt";
+import { getToken } from "@/lib/authToken";
+import { panelUrl } from "@/lib/panels";
 import { NextRequest, NextResponse } from "next/server";
 
 const SLOT_ERROR_RESPONSES: Record<string, { message: string; status: number }> = {
@@ -337,9 +338,17 @@ export async function POST(req: NextRequest) {
         start_time: startTime,
       },
 
-      success_url: `${origin}/patient/appointments/upcoming?session_id={CHECKOUT_SESSION_ID}`,
+      success_url: panelUrl(
+        "patient",
+        "/appointments/upcoming?session_id={CHECKOUT_SESSION_ID}",
+        origin,
+      ),
 
-      cancel_url: `${origin}/patient/plan-selection/wellness-treatments/${treatmentId}/slots`,
+      cancel_url: panelUrl(
+        "wellness",
+        `/wellness-treatments/${treatmentId}/slots`,
+        origin,
+      ),
     });
 
     return NextResponse.json(

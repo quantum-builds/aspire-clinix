@@ -3,8 +3,7 @@ import Button from "@/app/(dashboards)/components/Button";
 import ReportGridWrapperSkeleton from "@/app/(dashboards)/clinic/(protected)/appointments/[id]/reports/components/skeletons/ReportGridWrapper";
 import PageTopBar from "@/app/(dashboards)/components/custom-components/PageTopBar";
 import ReportGridWrapper from "./components/ReportGrid";
-import { authOptions } from "@/lib/auth";
-import { getServerSession } from "next-auth";
+import { getPanelSession } from "@/lib/session";
 import { TokenRoles } from "@/constants/UserRoles";
 
 export default async function ReportsPage(props: {
@@ -19,7 +18,7 @@ export default async function ReportsPage(props: {
   const ts = new Date(searchParams?.ts || "");
   const { id } = props.params;
 
-  const session = await getServerSession(authOptions);
+  const session = await getPanelSession();
 
   const role = session?.user.role;
 

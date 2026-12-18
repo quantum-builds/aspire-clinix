@@ -16,6 +16,7 @@ import { useCreateReferralForm } from "@/services/referralForm/referralFormMutat
 import { useUploadFile } from "@/services/s3/s3Mutatin";
 import { Label } from "@/components/ui/label";
 import { Calendar } from "@/components/ui/calendar";
+import { panelUrl } from "@/lib/panels";
 import { cn } from "@/lib/utils";
 import PdfModal from "@/app/(dashboards)/components/ViewPdfModal";
 import { ResoucrceType } from "@prisma/client";
@@ -332,28 +333,26 @@ export default function ReferralForm({ practices }: ReferralFormProps) {
           const adminEmailHtml = referralAdminEmail(formData);
           let patientEmailHtml = "";
           let referralDentistEmailHtml = "";
+          const legacyBase = process.env.NEXT_PUBLIC_API_BASE_URL;
 
           if (data.patientId && data.patient) {
             patientEmailHtml = referralRegisteredPatientEmail(
               formData,
-              process.env.NEXT_PUBLIC_API_BASE_URL || "",
+              panelUrl("patient", "/login", legacyBase),
             );
           } else {
-            patientEmailHtml = referralUnRegisteredPatientEmail(
-              formData,
-              process.env.NEXT_PUBLIC_API_BASE_URL || "",
-            );
+            patientEmailHtml = referralUnRegisteredPatientEmail(formData);
           }
 
           if (data.referralDentistId && data.referralDentist) {
             referralDentistEmailHtml = referralRegisteredDentistEmail(
               formData,
-              process.env.NEXT_PUBLIC_API_BASE_URL || "",
+              panelUrl("dentist", "/login", legacyBase),
             );
           } else {
             referralDentistEmailHtml = referralUnregisteredDentistEmail(
               formData,
-              process.env.NEXT_PUBLIC_API_BASE_URL || "",
+              panelUrl("dentist", "/register", legacyBase),
             );
           }
 

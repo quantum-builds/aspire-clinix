@@ -4,7 +4,7 @@ import { DentistReferralPageTYpe } from "@/types/common";
 import { calcChange } from "@/utils/calculatePercatageChnage";
 import { createResponse } from "@/utils/createResponse";
 import { Prisma, ReferralRequestStatus, CallStatus } from "@prisma/client";
-import { getToken } from "next-auth/jwt";
+import { getToken } from "@/lib/authToken";
 import type { JWT } from "next-auth/jwt";
 import { NextRequest, NextResponse } from "next/server";
 import { getPractitioners } from "@/dentallyHelpers/practitioners";

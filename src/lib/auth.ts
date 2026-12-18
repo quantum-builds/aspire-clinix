@@ -4,6 +4,8 @@ import prisma from "@/lib/db";
 import { verifyPassword } from "@/utils/passwordUtils";
 import { TokenRoles } from "@/constants/UserRoles";
 import { DentistRole } from "@prisma/client";
+import { getSessionCookieConfig } from "@/lib/authToken";
+import { getPanelOrigin, type Panel } from "@/lib/panels";
 
 export const authOptions: AuthOptions = {
   providers: [
@@ -382,3 +384,42 @@ export const authOptions: AuthOptions = {
     },
   },
 };
+
+// Options for the panel a request belongs to. Off the panel hosts this is the
+// default single-cookie setup.
+export function getAuthOptions(panel: Panel | null): AuthOptions {
+  if (!panel || panel === "book") return { ...authOptions };
+
+  const origin = getPanelOrigin(panel);
+  const cookie = getSessionCookieConfig(panel);
+
+  return {
+    ...authOptions,
+    callbacks: {
+      ...authOptions.callbacks,
+      // Keeps sign-in and sign-out on the same host, even if NEXTAUTH_URL is
+      // set (NextAuth would otherwise prefer it over the request host).
+      redirect({ url }) {
+        if (url.startsWith("/")) return `${origin}${url}`;
+        return url === origin || url.startsWith(`${origin}/`) ? url : origin;
+      },
+    },
+    ...(cookie
+      ? {
+          useSecureCookies: cookie.secure,
+          cookies: {
+            sessionToken: {
+              name: cookie.name,
+              options: {
+                httpOnly: true,
+                sameSite: "lax" as const,
+                path: "/",
+                secure: cookie.secure,
+                domain: cookie.domain,
+              },
+            },
+          },
+        }
+      : {}),
+  };
+}

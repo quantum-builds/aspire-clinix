@@ -39,7 +39,7 @@ const USER_MENU_LIST = [
   },
   {
     category: "WELLNESS",
-    path: "/wellness",
+    path: "/",
     services: [
       { title: "Cryotherapy", path: "/services/cryotherapy-chamber" },
       { title: "Infra-red Sauna", path: "/services/sauna" },

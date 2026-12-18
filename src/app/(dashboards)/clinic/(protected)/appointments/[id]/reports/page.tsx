@@ -2,8 +2,7 @@ import { Suspense } from "react";
 import ReportGridWrapper from "./components/ReportGridWrapper";
 import ReportGridWrapperSkeleton from "./components/skeletons/ReportGridWrapper";
 import PageTopBar from "@/app/(dashboards)/components/custom-components/PageTopBar";
-import { authOptions } from "@/lib/auth";
-import { getServerSession } from "next-auth";
+import { getPanelSession } from "@/lib/session";
 import { TokenRoles } from "@/constants/UserRoles";
 import Button from "@/app/(dashboards)/components/Button";
 
@@ -17,7 +16,7 @@ export default async function ReferralDetailsPage(props: {
   const searchParams = await props.searchParams;
   const title = searchParams?.query || "";
 
-  const session = await getServerSession(authOptions);
+  const session = await getPanelSession();
 
   const role = session?.user.role;
 

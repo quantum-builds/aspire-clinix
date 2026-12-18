@@ -1,7 +1,8 @@
 import { stripe } from "@/lib/stripe/client";
 import { getOrCreateStripeCustomer } from "@/lib/stripe/customer";
 import { createResponse } from "@/utils/createResponse";
-import { getToken } from "next-auth/jwt";
+import { getToken } from "@/lib/authToken";
+import { panelUrl } from "@/lib/panels";
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/db";
 
@@ -108,8 +109,8 @@ export async function POST(req: NextRequest) {
         patientId: String(dentallyId),
       },
 
-      success_url: `${origin}/patient/plan-selection/plans?payment=success`,
-      cancel_url: `${origin}/patient/plan-selection/plans`,
+      success_url: panelUrl("wellness", "/plans?payment=success", origin),
+      cancel_url: panelUrl("wellness", "/plans", origin),
     });
 
     return NextResponse.json(

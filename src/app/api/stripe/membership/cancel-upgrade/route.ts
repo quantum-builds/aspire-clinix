@@ -1,7 +1,7 @@
 import { stripe } from "@/utils/stripe";
 import prisma from "@/lib/db";
 import { createResponse } from "@/utils/createResponse";
-import { getToken } from "next-auth/jwt";
+import { getToken } from "@/lib/authToken";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(req: NextRequest) {

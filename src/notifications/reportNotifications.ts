@@ -1,5 +1,6 @@
 import prisma from "@/lib/db";
 import { sendEmail, sendEmailToAdmins } from "@/lib/emailService";
+import { panelUrl } from "@/lib/panels";
 import {
   reportCreatedAdminEmail,
   reportCreatedPatientEmail,
@@ -70,10 +71,9 @@ export async function notifyReportsCreated(
   }
   console.log("REPORT NOTIFICATION DATA:", referringDentistEmail)
 
-  const rawBase =
+  const legacyBase =
     process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3000/";
-
-  const base = rawBase.endsWith("/") ? rawBase.slice(0, -1) : rawBase;
+  const reportPath = `/appointments/${appointmentId}/reports`;
 
   const reportListHtml = reports
     .map((r) => {
@@ -95,15 +95,15 @@ export async function notifyReportsCreated(
 
   const adminData = {
     ...baseData,
-    reportLink: `${base}/clinic/appointments/${appointmentId}/reports`,
+    reportLink: panelUrl("admin", reportPath, legacyBase),
   };
   const patientData = {
     ...baseData,
-    reportLink: `${base}/patient/appointments/${appointmentId}/reports`,
+    reportLink: panelUrl("patient", reportPath, legacyBase),
   };
   const dentistData = {
     ...baseData,
-    reportLink: `${base}/dentist/appointments/${appointmentId}/reports`,
+    reportLink: panelUrl("dentist", reportPath, legacyBase),
   };
 
   await Promise.allSettled([

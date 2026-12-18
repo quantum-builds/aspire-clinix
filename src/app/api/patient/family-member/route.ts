@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getPatientById } from "@/dentallyHelpers/patient";
 import { getAMedia } from "@/services/s3/s3Query";
 import prisma from "@/lib/db";
-import { getToken } from "next-auth/jwt";
+import { getToken } from "@/lib/authToken";
 import { TokenRoles } from "@/constants/UserRoles";
 
 /**

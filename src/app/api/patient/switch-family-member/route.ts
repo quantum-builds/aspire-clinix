@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getToken } from "next-auth/jwt";
+import { getSessionCookieConfig, getToken } from "@/lib/authToken";
 import { TokenRoles } from "@/constants/UserRoles";
 import prisma from "@/lib/db";
+import { resolvePanel } from "@/lib/panels";
 import { encode } from "next-auth/jwt";
 
 export async function POST(req: NextRequest) {
@@ -79,10 +80,13 @@ export async function POST(req: NextRequest) {
       secret: process.env.NEXTAUTH_SECRET!,
     });
 
-    const isSecure = req.url?.startsWith("https");
-    const cookieName = isSecure
-      ? "__Secure-next-auth.session-token"
-      : "next-auth.session-token";
+    const panelCookie = getSessionCookieConfig(resolvePanel(req.headers));
+    const isSecure = panelCookie?.secure ?? req.url?.startsWith("https");
+    const cookieName =
+      panelCookie?.name ??
+      (isSecure
+        ? "__Secure-next-auth.session-token"
+        : "next-auth.session-token");
 
     const response = NextResponse.json(
       { status: true, message: "Switched successfully", data: null },
@@ -94,6 +98,7 @@ export async function POST(req: NextRequest) {
       secure: isSecure,
       sameSite: "lax",
       path: "/",
+      domain: panelCookie?.domain,
       maxAge: 30 * 24 * 60 * 60,
     });
 

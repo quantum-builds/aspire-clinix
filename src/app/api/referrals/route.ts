@@ -2,7 +2,7 @@ import prisma from "@/lib/db";
 import { NextRequest, NextResponse } from "next/server";
 import { createResponse } from "@/utils/createResponse";
 import { DentistRole, ReferralRequestStatus } from "@prisma/client";
-import { getToken } from "next-auth/jwt";
+import { getToken } from "@/lib/authToken";
 import { TokenRoles } from "@/constants/UserRoles";
 import { getPatient } from "@/dentallyHelpers/patient";
 import sendgrid from "@/config/sendgrid-config";

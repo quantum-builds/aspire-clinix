@@ -8,8 +8,7 @@ import ReferralProgressCard from "@/app/(dashboards)/components/ReferralProgress
 import PageTopBar from "@/app/(dashboards)/components/custom-components/PageTopBar";
 import { toTitleCase } from "@/utils/formatWords";
 import AppointmentCard from "./AppointmentCard";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { getPanelSession } from "@/lib/session";
 
 interface AssignedWrapperProps {
   id: string;
@@ -22,7 +21,7 @@ export default async function AssignedWrapper({
   const referralRequestResponse: Response<TReferralRequest> =
     await getReferralRequest(id);
 
-  const session = await getServerSession(authOptions);
+  const session = await getPanelSession();
   const role = session?.user.role;
 
   if (

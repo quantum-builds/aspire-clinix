@@ -2,7 +2,7 @@ import { TokenRoles } from "@/constants/UserRoles";
 import prisma from "@/lib/db";
 import { createResponse } from "@/utils/createResponse";
 import { Prisma } from "@prisma/client";
-import { getToken } from "next-auth/jwt";
+import { getToken } from "@/lib/authToken";
 import { NextRequest, NextResponse } from "next/server";
 import { notifyReportsCreated } from "@/notifications/reportNotifications";
 import { isValidCuid } from "@/utils/typeValidUtils";

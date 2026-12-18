@@ -1,7 +1,8 @@
 import { stripe } from "@/config/stripe-config";
 import { TPurchasedProduct } from "@/types/common";
 import { createResponse } from "@/utils/createResponse";
-import { getToken } from "next-auth/jwt";
+import { getToken } from "@/lib/authToken";
+import { panelUrl } from "@/lib/panels";
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 
@@ -130,13 +131,19 @@ export async function POST(req: NextRequest) {
       });
     }
 
+    const storeUrl = panelUrl(
+      "patient",
+      "/store?session_id={CHECKOUT_SESSION_ID}",
+      process.env.URL,
+    );
+
     const checkoutSession = await stripe.checkout.sessions.create({
       payment_method_types: ["card"],
       line_items: lineItems,
       mode: "payment",
       // customer_email: email,
-      success_url: `${process.env.URL}/patient/store?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${process.env.URL}/patient/store?session_id={CHECKOUT_SESSION_ID}`,
+      success_url: storeUrl,
+      cancel_url: storeUrl,
       metadata: {
         products: JSON.stringify(products),
         payment_for: "product",

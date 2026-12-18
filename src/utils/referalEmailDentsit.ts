@@ -1,3 +1,5 @@
+import { panelUrl } from "@/lib/panels";
+
 export function buildReferralHtml(
   referralForm: any,
   options?: {
@@ -16,7 +18,11 @@ export function buildReferralHtml(
     parts.push(`<div style="margin-bottom:12px">${body}</div>`);
   };
 
-  const rawBase = process.env.NEXT_PUBLIC_API_BASE_URL;
+  const registerUrl = panelUrl(
+    recipient,
+    "/register",
+    process.env.NEXT_PUBLIC_API_BASE_URL,
+  );
 
   // Header
   if (recipient === "dentist") {
@@ -36,7 +42,7 @@ export function buildReferralHtml(
       parts.push(
         `<p>Please Register your account by following the link given below so that you an see the progress on the referral request.</p>`,
       );
-      parts.push(`<p><a href="${rawBase}/dentist/register">Register</a></p>`);
+      parts.push(`<p><a href="${registerUrl}">Register</a></p>`);
     }
   } else {
     // patient
@@ -53,7 +59,7 @@ export function buildReferralHtml(
       parts.push(
         `<p>Please register to Aspire to complete your profile and view the referral details:</p>`,
       );
-      parts.push(`<p><a href="${rawBase}/patient/register">Register</a></p>`);
+      parts.push(`<p><a href="${registerUrl}">Register</a></p>`);
     }
   }
   // Patient details
