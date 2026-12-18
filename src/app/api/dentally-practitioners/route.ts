@@ -1,7 +1,7 @@
 import { getPractitioners } from "@/dentallyHelpers/practitioners";
 import { TokenRoles } from "@/constants/UserRoles";
 import { createResponse } from "@/utils/createResponse";
-import { getToken } from "next-auth/jwt";
+import { getToken } from "@/lib/authToken";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(req: NextRequest) {

@@ -3,7 +3,7 @@ import { patchPatientById } from "@/dentallyHelpers/patient";
 import { gettPractitionerById } from "@/dentallyHelpers/practitioners";
 import { createResponse } from "@/utils/createResponse";
 import { isValidCuid } from "@/utils/typeValidUtils";
-import { getToken } from "next-auth/jwt";
+import { getToken } from "@/lib/authToken";
 import { NextRequest, NextResponse } from "next/server";
 
 /**

@@ -1,5 +1,6 @@
 import prisma from "@/lib/db";
 import { sendEmail, sendEmailToAdmins } from "@/lib/emailService";
+import { panelUrl } from "@/lib/panels";
 import {
   assignedPractitionerEmail,
   assignedReferringDentistEmail,
@@ -169,9 +170,11 @@ export async function notifyReferralCreated(referralForm: any): Promise<void> {
     });
     if (!req) return;
 
-    const rawBase = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3000/";
-    const base = rawBase.endsWith("/") ? rawBase.slice(0, -1) : rawBase;
-    const referralLink = `${base}/clinic/referrals/${req.id}/unassigned`;
+    const referralLink = panelUrl(
+      "admin",
+      `/referrals/${req.id}/unassigned`,
+      process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3000/",
+    );
     
     // await sendEmailToAdmins({
     //   subject: `New referral submitted for ${referralForm.patientName}`,

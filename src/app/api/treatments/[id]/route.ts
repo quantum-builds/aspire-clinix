@@ -7,7 +7,7 @@ import {
   validateTreatmentTimes,
 } from "@/utils/slotSelectionUtils";
 import { isValidCuid } from "@/utils/typeValidUtils";
-import { getToken } from "next-auth/jwt";
+import { getToken } from "@/lib/authToken";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(req: NextRequest) {

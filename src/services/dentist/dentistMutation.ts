@@ -28,7 +28,6 @@ export const usePatchDentist = () => {
     }: {
       partialDentist: Partial<TDentistCreate>;
     }) => {
-      console.log("patient patient is ", partialDentist);
       const response = await axiosInstance.patch(
         ENDPOINTS.dentist.editDentist,
         partialDentist,

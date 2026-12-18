@@ -6,8 +6,7 @@ import PageTopBar from "@/app/(dashboards)/components/custom-components/PageTopB
 import NoContent1 from "@/app/(dashboards)/components/NoContent1";
 import { calculateAge } from "@/utils/formatDateTime";
 import AppointmentCard from "./AppointmentCard";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { getPanelSession } from "@/lib/session";
 import { toTitleCase } from "@/utils/formatWords";
 import prisma from "@/lib/db";
 
@@ -22,7 +21,7 @@ export default async function ReferralRequestDetail({
 }: ReferralRequestDetailProps) {
   const referralRequestResponse: Response<TReferralRequest> =
     await getReferralRequest(id);
-  const session = await getServerSession(authOptions);
+  const session = await getPanelSession();
   const role = session?.user.role;
 
   if (

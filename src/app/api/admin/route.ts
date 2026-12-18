@@ -1,8 +1,25 @@
 import prisma from "@/lib/db";
 import { createResponse } from "@/utils/createResponse";
 import { NextRequest, NextResponse } from "next/server";
-import { getToken } from "next-auth/jwt";
+import { getToken } from "@/lib/authToken";
 import { TokenRoles } from "@/constants/UserRoles";
+import {
+  TOO_MANY_ATTEMPTS,
+  INCORRECT_CODE,
+  TOO_MANY_WRONG_CODES,
+  CODE_NOT_VALID,
+  clearFailedLogins,
+  getClientIp,
+  isLoginBlocked,
+  recordFailedLogin,
+} from "@/lib/otpGuard";
+
+// Never sent to the browser.
+const ADMIN_PRIVATE_FIELDS = {
+  password: true,
+  otp: true,
+  otpInvalidationTime: true,
+} as const;
 
 /**
  * @swagger
@@ -133,7 +150,10 @@ export async function GET(req: NextRequest) {
     }
 
     const adminId = token.sub;
-    const admin = await prisma.admin.findUnique({ where: { id: adminId } });
+    const admin = await prisma.admin.findUnique({
+      where: { id: adminId },
+      omit: ADMIN_PRIVATE_FIELDS,
+    });
 
     if (!admin) {
       return NextResponse.json(createResponse(false, "No Admin found", admin), {
@@ -164,6 +184,14 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const ip = getClientIp(req.headers);
+    if (await isLoginBlocked(ip)) {
+      return NextResponse.json(
+        createResponse(false, TOO_MANY_ATTEMPTS, null),
+        { status: 429 },
+      );
+    }
+
     const pendingAdmin = await prisma.pendingAdmin.findUnique({
       where: { email },
     });
@@ -175,9 +203,28 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (pendingAdmin.otp !== otp) {
+    if (!pendingAdmin.otp || pendingAdmin.otp !== otp) {
+      // After too many wrong codes the code is cancelled.
+      const hadActiveCode =
+        !!pendingAdmin.otp &&
+        !!pendingAdmin.otpInvalidationTime &&
+        pendingAdmin.otpInvalidationTime >= new Date();
+      let cancelled = false;
+      if (await recordFailedLogin("pending-admin", email, ip)) {
+        await prisma.pendingAdmin.update({
+          where: { id: pendingAdmin.id },
+          data: { otp: null, otpInvalidationTime: null },
+        });
+        await clearFailedLogins("pending-admin", email);
+        cancelled = true;
+      }
+      const refusal = !hadActiveCode
+        ? CODE_NOT_VALID
+        : cancelled
+          ? TOO_MANY_WRONG_CODES
+          : INCORRECT_CODE;
       return NextResponse.json(
-        createResponse(false, "Invalid OTP.", null),
+        createResponse(false, refusal, null),
         { status: 400 },
       );
     }
@@ -205,8 +252,16 @@ export async function POST(req: NextRequest) {
       return created;
     });
 
+    await clearFailedLogins("pending-admin", email);
+
+    const {
+      password: _password,
+      otp: _otp,
+      otpInvalidationTime: _otpInvalidationTime,
+      ...safeAdmin
+    } = newAdmin;
     return NextResponse.json(
-      createResponse(true, "Admin registered successfully", newAdmin),
+      createResponse(true, "Admin registered successfully", safeAdmin),
       { status: 201 },
     );
   } catch (error) {
@@ -273,6 +328,7 @@ export async function PATCH(req: NextRequest) {
 
     const updated = await prisma.admin.update({
       where: { id: adminId },
+      omit: ADMIN_PRIVATE_FIELDS,
       data: {
         ...(fullName ? { fullName } : {}),
         ...(email ? { email } : {}),

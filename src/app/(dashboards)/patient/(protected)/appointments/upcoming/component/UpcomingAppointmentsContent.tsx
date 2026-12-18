@@ -6,6 +6,7 @@ import { showToast } from "@/utils/defaultToastOptions";
 import PageTopBar from "@/app/(dashboards)/components/custom-components/PageTopBar";
 import CustomButton from "@/app/(dashboards)/components/custom-components/CustomButton";
 import { AppointmentState } from "@/types/appointment";
+import { panelHref } from "@/lib/panels";
 
 interface UpcomingAppointmentsContentProps {
   status: { status?: boolean; data?: { status?: boolean } } | null;
@@ -79,7 +80,7 @@ export default function UpcomingAppointmentsContent({
         preBtns={
           <CustomButton
             text="Book Wellness Appointment"
-            href="/patient/plan-selection/wellness-treatments"
+            href={panelHref("wellness", "/wellness-treatments")}
             style="white"
             className="border border-green hover:bg-[#ede9e4] "
 

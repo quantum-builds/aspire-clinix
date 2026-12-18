@@ -93,7 +93,7 @@ export function referralAdminEmail(formData: FormData) {
         `
 }
 
-export function referralRegisteredPatientEmail(formData: FormData, baseUrl: string) {
+export function referralRegisteredPatientEmail(formData: FormData, loginUrl: string) {
   return `
     <!DOCTYPE html>
     <html>
@@ -121,7 +121,7 @@ export function referralRegisteredPatientEmail(formData: FormData, baseUrl: stri
                 You can log in to your Aspire account at any time to review your appointment details and updates.
               </p>
               <div style="text-align:center; margin-top:25px;">
-                <a href="${baseUrl}patient/login" style="background:#2a9d8f; color:#fff; padding:10px 25px; border-radius:6px; text-decoration:none;">Go to Dashboard</a>
+                <a href="${loginUrl}" style="background:#2a9d8f; color:#fff; padding:10px 25px; border-radius:6px; text-decoration:none;">Go to Dashboard</a>
               </div>
             </td>
           </tr>
@@ -139,7 +139,7 @@ export function referralRegisteredPatientEmail(formData: FormData, baseUrl: stri
 }
 
 
-export function referralUnRegisteredPatientEmail(formData: FormData, baseUrl: string) {
+export function referralUnRegisteredPatientEmail(formData: FormData) {
   return `
     <!DOCTYPE html>
     <html>
@@ -182,7 +182,7 @@ export function referralUnRegisteredPatientEmail(formData: FormData, baseUrl: st
 }
 
 
-export function referralRegisteredDentistEmail(formData: FormData, baseUrl: string) {
+export function referralRegisteredDentistEmail(formData: FormData, loginUrl: string) {
   return `
     <!DOCTYPE html>
     <html>
@@ -210,7 +210,7 @@ export function referralRegisteredDentistEmail(formData: FormData, baseUrl: stri
                 You can log in to your dashboard anytime to monitor referral status, appointments, and updates.
               </p>
               <div style="text-align:center;margin-top:25px;">
-                <a href="${baseUrl}dentist/login" style="background:#2a9d8f;color:#fff;padding:10px 25px;border-radius:6px;text-decoration:none;">Visit Dashboard</a>
+                <a href="${loginUrl}" style="background:#2a9d8f;color:#fff;padding:10px 25px;border-radius:6px;text-decoration:none;">Visit Dashboard</a>
               </div>
             </td>
           </tr>
@@ -227,7 +227,7 @@ export function referralRegisteredDentistEmail(formData: FormData, baseUrl: stri
   `;
 }
 
-export function referralUnregisteredDentistEmail(formData: FormData, baseUrl: string) {
+export function referralUnregisteredDentistEmail(formData: FormData, registerUrl: string) {
   return `
   <!DOCTYPE html>
   <html>
@@ -255,7 +255,7 @@ export function referralUnregisteredDentistEmail(formData: FormData, baseUrl: st
               To track your referral progress and view appointment updates, please register your account on the Aspire portal.
             </p>
             <div style="text-align:center;margin-top:25px;">
-              <a href="${baseUrl}dentist/register" style="background:#e76f51;color:#fff;padding:10px 25px;border-radius:6px;text-decoration:none;">Register as Dentist</a>
+              <a href="${registerUrl}" style="background:#e76f51;color:#fff;padding:10px 25px;border-radius:6px;text-decoration:none;">Register as Dentist</a>
             </div>
           </td>
         </tr>

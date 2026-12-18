@@ -7,11 +7,15 @@ import bcrypt from "bcryptjs";
 import { otpEmailHtml } from "@/constants/referralEmailTemplates";
 
 import { sendEmail } from "@/lib/emailService";
+import {
+  TOO_MANY_OTP_REQUESTS,
+  getClientIp,
+  isOtpRequestLimited,
+} from "@/lib/otpGuard";
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    console.log("VERIFY ADMIN BODY:", body);
     const { fullName, email, phoneNumber, password } = body;
 
     if (!fullName) {
@@ -39,6 +43,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (await isOtpRequestLimited("pending-admin", email, getClientIp(req.headers))) {
+      return NextResponse.json(
+        createResponse(false, TOO_MANY_OTP_REQUESTS, null),
+        { status: 429 },
+      );
+    }
+
     const existingAdmin = await prisma.admin.findFirst({
       where: {
         OR: [{ email }, { phoneNumber }],
@@ -51,7 +62,6 @@ export async function POST(req: NextRequest) {
           OR: [{ email }, { phoneNumber }],
         },
       });
-      console.log("existingPendingAdmin:", existingPendingAdmin);
       if (existingPendingAdmin) {
         return NextResponse.json(
           createResponse(
@@ -63,7 +73,6 @@ export async function POST(req: NextRequest) {
         );
       }
     } else {
-      console.log("existingAdmin:", existingAdmin);
       return NextResponse.json(
         createResponse(
           false,
@@ -97,7 +106,11 @@ export async function POST(req: NextRequest) {
       html,
     })
     return NextResponse.json(
-      createResponse(true, "Admin wait the super admin approval", admin),
+      // The approval code goes to the super admin by email only. The record
+      // (code and password hash) must never be sent back to the browser.
+      createResponse(true, "Admin wait the super admin approval", {
+        email: admin.email,
+      }),
       { status: 201 },
     );
   } catch (error: any) {

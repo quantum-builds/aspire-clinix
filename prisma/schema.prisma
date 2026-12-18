@@ -130,14 +130,27 @@ model Patient {
 }
 
 model Admin {
-  id          String   @id @default(cuid())
-  fullName    String
-  email       String   @unique
-  phoneNumber String   @unique
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  password    String
-  fileUrl     String?
+  id                  String    @id @default(cuid())
+  fullName            String
+  email               String    @unique
+  phoneNumber         String    @unique
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  password            String
+  fileUrl             String?
+  // Second step of admin login: a one-time code sent by email.
+  otp                 String?
+  otpInvalidationTime DateTime?
+}
+
+/// Counters for one-time code and login limits. Keys are hashed, so the
+/// table holds no email or IP addresses.
+model RateLimit {
+  key     String   @id
+  count   Int      @default(1)
+  resetAt DateTime
+
+  @@index([resetAt])
 }
 
 model pendingAdmin {
@@ -440,55 +453,57 @@ model Session {
 }
 
 model QrCode {
-  id                                                       String          @id
-  name                                                     String          @db.VarChar(100)
-  slug                                                     String          @unique @db.VarChar(50)
-  status                                                   QrCodeStatus    @default(ACTIVE)
-  currentDestinationId                                     String?         @unique
-  pngKey                                                   String
-  scanCount                                                Int             @default(0)
-  uniqueCount                                              Int             @default(0)
-  lastScannedAt                                            DateTime?
-  createdById                                              String?
-  updatedById                                              String?
-  createdAt                                                DateTime        @default(now())
-  updatedAt                                                DateTime
-  archivedAt                                               DateTime?
-  QrDestination_QrCode_currentDestinationIdToQrDestination QrDestination?  @relation("QrCode_currentDestinationIdToQrDestination", fields: [currentDestinationId], references: [id])
-  QrDestination_QrDestination_qrCodeIdToQrCode             QrDestination[] @relation("QrDestination_qrCodeIdToQrCode")
-  QrScan                                                   QrScan[]
+  id                   String          @id @default(cuid())
+  name                 String          @db.VarChar(100)
+  slug                 String          @unique @db.VarChar(50) // immutable, printed in the QR
+  status               QrCodeStatus    @default(ACTIVE)
+  currentDestinationId String?         @unique
+  currentDestination   QrDestination?  @relation("CurrentDestination", fields: [currentDestinationId], references: [id])
+  pngKey               String // S3 key
+  scanCount            Int             @default(0)
+  uniqueCount          Int             @default(0)
+  lastScannedAt        DateTime?
+  createdById          String?
+  updatedById          String?
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+  archivedAt           DateTime?
+  scans                QrScan[]
+  destinations         QrDestination[] @relation("QrCodeDestinations")
 
   @@index([status])
 }
 
 model QrDestination {
-  id                                                String    @id
-  qrCodeId                                          String
-  url                                               String    @db.VarChar(2048)
-  label                                             String?   @db.VarChar(100)
-  addUtm                                            Boolean   @default(true)
-  utmSource                                         String    @default("qr") @db.VarChar(100)
-  utmMedium                                         String    @default("offline") @db.VarChar(100)
-  utmCampaign                                       String?   @db.VarChar(100)
-  version                                           Int
-  activeFrom                                        DateTime  @default(now())
-  activeTo                                          DateTime?
-  scanCount                                         Int       @default(0)
-  uniqueCount                                       Int       @default(0)
-  createdById                                       String?
-  createdAt                                         DateTime  @default(now())
-  QrCode_QrCode_currentDestinationIdToQrDestination QrCode?   @relation("QrCode_currentDestinationIdToQrDestination")
-  QrCode_QrDestination_qrCodeIdToQrCode             QrCode    @relation("QrDestination_qrCodeIdToQrCode", fields: [qrCodeId], references: [id], onDelete: Cascade)
-  QrScan                                            QrScan[]
+  id          String    @id @default(cuid())
+  qrCodeId    String
+  qrCode      QrCode    @relation("QrCodeDestinations", fields: [qrCodeId], references: [id], onDelete: Cascade)
+  currentFor  QrCode?   @relation("CurrentDestination")
+  url         String    @db.VarChar(2048)
+  label       String?   @db.VarChar(100)
+  addUtm      Boolean   @default(true)
+  utmSource   String    @default("qr") @db.VarChar(100)
+  utmMedium   String    @default("offline") @db.VarChar(100)
+  utmCampaign String?   @db.VarChar(100)
+  version     Int
+  activeFrom  DateTime  @default(now())
+  activeTo    DateTime?
+  scanCount   Int       @default(0)
+  uniqueCount Int       @default(0)
+  createdById String?
+  createdAt   DateTime  @default(now())
+  scans       QrScan[]
 
   @@unique([qrCodeId, version])
   @@index([qrCodeId, activeFrom])
 }
 
 model QrScan {
-  id            String        @id
+  id            String        @id @default(cuid())
   qrCodeId      String
+  qrCode        QrCode        @relation(fields: [qrCodeId], references: [id], onDelete: Cascade)
   destinationId String
+  destination   QrDestination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
   scannedAt     DateTime      @default(now())
   isRepeat      Boolean       @default(false)
   device        String?       @db.VarChar(20)
@@ -497,12 +512,10 @@ model QrScan {
   userAgent     String?       @db.VarChar(512)
   referrer      String?       @db.VarChar(512)
   ipHash        String?       @db.VarChar(64)
-  QrDestination QrDestination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
-  QrCode        QrCode        @relation(fields: [qrCodeId], references: [id], onDelete: Cascade)
 
-  @@index([destinationId, scannedAt])
-  @@index([qrCodeId, ipHash, scannedAt])
   @@index([qrCodeId, scannedAt])
+  @@index([qrCodeId, ipHash, scannedAt])
+  @@index([destinationId, scannedAt])
 }
 
 enum AppointmentPaymentKind {

@@ -3,6 +3,7 @@ import { CheckCircle2 } from "lucide-react";
 import { formatInTimeZone } from "date-fns-tz";
 import { getTreatments } from "@/services/wellnessTreatments/wellnessTreatmentQuery";
 import { TTreatment } from "@/types/common";
+import { panelHref } from "@/lib/panels";
 
 const TIMEZONE = "Europe/London";
 
@@ -146,7 +147,7 @@ export default async function AppointmentBookedPage({
               </Link>
 
               <Link
-                href="/patient/appointments/upcoming"
+                href={panelHref("patient", "/appointments/upcoming")}
                 className="inline-flex h-9 w-full items-center justify-center rounded-full border border-white/15 bg-white/5 px-6 py-[10px] font-gillSans text-sm font-medium uppercase tracking-wide text-white transition hover:bg-white/10 sm:w-auto"
               >
                 View Appointments

@@ -3,7 +3,7 @@ import {
   PATIENT_OVERLAP_MESSAGE,
   patientHasOverlap,
 } from "@/dentallyHelpers/patientOverlap";
-import { getToken } from "next-auth/jwt";
+import { getToken } from "@/lib/authToken";
 import { NextRequest, NextResponse } from "next/server";
 
 /**

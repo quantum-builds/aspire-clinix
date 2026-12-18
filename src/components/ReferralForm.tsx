@@ -16,6 +16,7 @@ import { useCreateReferralForm } from "@/services/referralForm/referralFormMutat
 import { useUploadFile } from "@/services/s3/s3Mutatin";
 import { Label } from "@/components/ui/label";
 import { Calendar } from "@/components/ui/calendar";
+import { panelUrl } from "@/lib/panels";
 import { cn } from "@/lib/utils";
 import PdfModal from "@/app/(dashboards)/components/ViewPdfModal";
 import { ResoucrceType } from "@prisma/client";
@@ -24,7 +25,6 @@ import { TPractice } from "@/types/practice";
 import { getAxiosErrorMessage } from "@/utils/getAxiosErrorMessage";
 import CustomPopover from "@/app/(dashboards)/components/custom-components/Popover";
 import Dropdown from "@/app/(dashboards)/components/custom-components/DropDown";
-import { useSendEmail } from "@/services/EmailService";
 import {
   referralAdminEmail,
   referralRegisteredDentistEmail,
@@ -232,7 +232,6 @@ export default function ReferralForm({ practices }: ReferralFormProps) {
 
   const handleUploadClick = () => fileInputRef.current?.click();
 
-  const { mutate: sendEmailWithAttachment, isPending } = useSendEmail();
 
   const onSubmit = async (formData: FormData) => {
     console.log("Form submission started with data:", formData);
@@ -332,28 +331,26 @@ export default function ReferralForm({ practices }: ReferralFormProps) {
           const adminEmailHtml = referralAdminEmail(formData);
           let patientEmailHtml = "";
           let referralDentistEmailHtml = "";
+          const legacyBase = process.env.NEXT_PUBLIC_API_BASE_URL;
 
           if (data.patientId && data.patient) {
             patientEmailHtml = referralRegisteredPatientEmail(
               formData,
-              process.env.NEXT_PUBLIC_API_BASE_URL || "",
+              panelUrl("patient", "/login", legacyBase),
             );
           } else {
-            patientEmailHtml = referralUnRegisteredPatientEmail(
-              formData,
-              process.env.NEXT_PUBLIC_API_BASE_URL || "",
-            );
+            patientEmailHtml = referralUnRegisteredPatientEmail(formData);
           }
 
           if (data.referralDentistId && data.referralDentist) {
             referralDentistEmailHtml = referralRegisteredDentistEmail(
               formData,
-              process.env.NEXT_PUBLIC_API_BASE_URL || "",
+              panelUrl("dentist", "/login", legacyBase),
             );
           } else {
             referralDentistEmailHtml = referralUnregisteredDentistEmail(
               formData,
-              process.env.NEXT_PUBLIC_API_BASE_URL || "",
+              panelUrl("dentist", "/register", legacyBase),
             );
           }
 
@@ -929,7 +926,7 @@ export default function ReferralForm({ practices }: ReferralFormProps) {
             <CustomButton
               text="Cancel"
               disabled={
-                creatingReferralFormLoader || uplaodFileLoader || isPending
+                creatingReferralFormLoader || uplaodFileLoader
               }
               handleOnClick={() => reset()}
               className="text-[#A3A3A3] bg-gray  shadow-none hover:bg-lightGray font-medium text-2xl  h-14"
@@ -939,10 +936,10 @@ export default function ReferralForm({ practices }: ReferralFormProps) {
               type="submit"
               className="text-2xl font-medium h-14"
               disabled={
-                creatingReferralFormLoader || uplaodFileLoader || isPending
+                creatingReferralFormLoader || uplaodFileLoader
               }
               loading={
-                creatingReferralFormLoader || uplaodFileLoader || isPending
+                creatingReferralFormLoader || uplaodFileLoader
               }
             />
           </div>

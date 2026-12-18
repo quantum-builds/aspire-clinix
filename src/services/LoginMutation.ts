@@ -8,6 +8,11 @@ type LoginMutationResult =
       email: string;
     }
   | {
+      // Admin password accepted; a code was emailed and must be entered.
+      otpRequired: true;
+      email: string;
+    }
+  | {
       ok: true;
     };
 
@@ -53,6 +58,13 @@ export const loginMutation = () => {
         role,
         isPendingAdmin,
       });
+
+      if (result?.error === "ADMIN_OTP_REQUIRED") {
+        return {
+          otpRequired: true as const,
+          email: email ?? "",
+        };
+      }
 
       if (result?.error === "PENDING_ADMIN") {
         return {

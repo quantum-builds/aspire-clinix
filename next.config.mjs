@@ -25,6 +25,11 @@ const nextConfig = {
         permanent: true,
       },
       {
+        source: "/wellness",
+        destination: "/",
+        permanent: false,
+      },
+      {
         source: "/clinic",
         destination: "/clinic/appointments/upcoming",
         permanent: false,

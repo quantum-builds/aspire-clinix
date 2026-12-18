@@ -234,7 +234,6 @@ export async function GET(req: NextRequest) {
         }
       }
       const single = await getSignedFile(requestedFileName);
-      console.log("Single file response:", single);
       return NextResponse.json(
         {
           success: true,

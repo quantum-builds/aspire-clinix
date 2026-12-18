@@ -1,4 +1,5 @@
 import { AspireDarkLogo } from "@/assets";
+import { panelUrl } from "@/lib/panels";
 export interface ReferralNotificationData {
   patientName: string;
   patientEmail: string;
@@ -858,7 +859,9 @@ export function buildReferralHtml(
     `);
   };
 
-  const rawBase = process.env.NEXT_PUBLIC_API_BASE_URL;
+  const legacyBase = process.env.NEXT_PUBLIC_API_BASE_URL;
+  const dentistRegisterUrl = panelUrl("dentist", "/register", legacyBase);
+  const patientRegisterUrl = panelUrl("patient", "/register", legacyBase);
   const field = (value: any) =>
     value === undefined || value === null || value === "" ? "NA" : value;
 
@@ -905,7 +908,7 @@ export function buildReferralHtml(
           Please register your account using the link below to view the referral progress.
         </p>
         <p>
-          <a href="${rawBase}/dentist/register" style="color:#B7A58D;">Register Account</a>
+          <a href="${dentistRegisterUrl}" style="color:#B7A58D;">Register Account</a>
         </p>
       `);
     }
@@ -981,7 +984,7 @@ export function buildReferralHtml(
 
       <p style="font-size:15px;line-height:1.6;">
         Also you can create an account with Aspire Clinic team using the link here:<br/>
-        <a href="${rawBase}/patient/register" style="color:#B7A58D;">${rawBase}/patient/register</a>
+        <a href="${patientRegisterUrl}" style="color:#B7A58D;">${patientRegisterUrl}</a>
       </p>
 
       <p style="font-size:15px;line-height:1.6;">
@@ -1044,7 +1047,7 @@ export function buildReferralHtml(
       </p>
 
       <p>
-        <a href="${rawBase}/patient/register">
+        <a href="${patientRegisterUrl}">
           Register Account
         </a>
       </p>

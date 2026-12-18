@@ -1,6 +1,6 @@
 import { createResponse } from "@/utils/createResponse";
 import { NextRequest, NextResponse } from "next/server";
-import { getToken } from "next-auth/jwt";
+import { getToken } from "@/lib/authToken";
 import { TokenRoles } from "@/constants/UserRoles";
 import {
   gettPractitionerById,

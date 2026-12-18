@@ -26,7 +26,6 @@ export async function getPatient(query: patientQuery) {
       .filter(Boolean)
       .join(" ");
 
-  console.log("dentally query is ", dentallyQuery);
 
   const response = await axiosDentallyInstance.get(
     DENTALLY_ENDPOINTS.patient.list(dentallyQuery),
@@ -115,12 +114,10 @@ export async function getPatients() {
 }
 
 export async function createPatient(patientData: TPatientCreate) {
-  console.log("patient is ", JSON.stringify(patientData));
   const response = await axiosDentallyInstance.post(
     DENTALLY_ENDPOINTS.patient.create,
     patientData,
   );
-  console.log("respons in dentally is ", response);
   return dentallyErrorHelper(response.data, DATA_TYPE.PATIENT);
 }
 

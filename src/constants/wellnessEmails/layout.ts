@@ -1,4 +1,5 @@
 import { wrapHtml } from "@/constants/referralEmailTemplates";
+import { panelUrl } from "@/lib/panels";
 
 /**
  * Shared building blocks for Aspire Wellness emails. Each treatment email
@@ -73,9 +74,10 @@ export function changeBooking(): string {
 }
 
 export function bookNextSession(): string {
-  const base = process.env.NEXT_PUBLIC_APP_URL;
-  const link = base
-    ? `<a href="${base}/patient/plan-selection/wellness-treatments" style="color:#B7A58D;">Book now</a>`
+  const url = panelUrl("wellness", "/wellness-treatments");
+  // Without a configured base URL this is only a path, which is no use in an email.
+  const link = url.startsWith("http")
+    ? `<a href="${url}" style="color:#B7A58D;">Book now</a>`
     : "please call us on <strong>020 8081 9958</strong>";
   return paragraph(`<strong>Book your next session:</strong> ${link}`);
 }

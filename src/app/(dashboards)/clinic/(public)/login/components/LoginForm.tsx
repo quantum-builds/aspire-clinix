@@ -71,6 +71,17 @@ export default function AdminLoginForm() {
             return;
           }
 
+          if ("otpRequired" in result && result.otpRequired) {
+            showToast("info", "We have emailed you a code to finish logging in");
+
+            const otpParams = new URLSearchParams({ email: result.email });
+            if (redirectTo?.startsWith("/")) {
+              otpParams.set("redirectTo", redirectTo);
+            }
+            router.replace(`/clinic/otp-verify?${otpParams.toString()}`);
+            return;
+          }
+
           showToast("success", "Admin Logged in Successfully");
           reset();
           router.replace(destination);

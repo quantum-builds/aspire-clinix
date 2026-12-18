@@ -4,7 +4,7 @@ import {
   getAppointment,
 } from "@/dentallyHelpers/appointment";
 import { createResponse } from "@/utils/createResponse";
-import { getToken } from "next-auth/jwt";
+import { getToken } from "@/lib/authToken";
 import { NextRequest, NextResponse } from "next/server";
 import { Appointment, AppointmentState } from "@/types/appointment";
 import prisma from "@/lib/db";
@@ -315,7 +315,6 @@ export async function GET(req: NextRequest) {
     }
 
     const response = await getAppointment(appointmentId);
-    console.log("Response from getAppointment:", response);
 
     if (response.isError) {
       return response.response;

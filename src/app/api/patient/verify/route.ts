@@ -1,4 +1,3 @@
-import sendgrid from "@/config/sendgrid-config";
 import { TokenRoles } from "@/constants/UserRoles";
 import { getPatient } from "@/dentallyHelpers/patient";
 import prisma from "@/lib/db";
@@ -7,6 +6,12 @@ import { generateOtp } from "@/utils/generateOtp";
 import { NextRequest, NextResponse } from "next/server";
 import { otpEmailHtml } from "@/constants/referralEmailTemplates";
 import { sendEmail } from "@/lib/emailService";
+import {
+  TOO_MANY_OTP_REQUESTS,
+  clearFailedLogins,
+  getClientIp,
+  isOtpRequestLimited,
+} from "@/lib/otpGuard";
 
 /**
  * @swagger
@@ -97,6 +102,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         createResponse(false, "All fields are required", null),
         { status: 400 },
+      );
+    }
+
+    if (await isOtpRequestLimited("patient", email, getClientIp(req.headers))) {
+      return NextResponse.json(
+        createResponse(false, TOO_MANY_OTP_REQUESTS, null),
+        { status: 429 },
       );
     }
 
@@ -193,6 +205,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // A new code starts with a fresh set of attempts.
+    await clearFailedLogins("patient", email);
+
     const html = otpEmailHtml(patient.otp, fullName);
 
     await sendEmail({
@@ -214,7 +229,10 @@ export async function POST(req: NextRequest) {
       { status: 200 },
     );
   } catch (error) {
-    console.error("Error in patients verification:", error);
+    console.error(
+      "[patient verify] failed:",
+      error instanceof Error ? error.name : "unknown error",
+    );
     const errorMessage = error instanceof Error ? error.message : String(error);
     return NextResponse.json(createResponse(false, errorMessage, null), {
       status: 500,

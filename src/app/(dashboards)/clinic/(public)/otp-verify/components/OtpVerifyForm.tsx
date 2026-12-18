@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Input } from "@/components/ui/input";
@@ -39,8 +39,17 @@ function LoadingFallback() {
 function OtpVerificationForm() {
   const searchParams = useSearchParams();
   const email = searchParams.get("email");
+  const redirectTo = searchParams.get("redirectTo");
+  // Only paths on this site: "//host" would leave it.
+  const destination =
+    redirectTo?.startsWith("/") && !redirectTo.startsWith("//")
+      ? redirectTo
+      : "/clinic";
   const router = useRouter();
   const { mutate: login, isPending: isCreate } = loginMutation();
+  // Stays true after a successful login so the button cannot be pressed
+  // again while the page is redirecting.
+  const [loggedIn, setLoggedIn] = useState(false);
 
   const {
     register,
@@ -63,8 +72,9 @@ function OtpVerificationForm() {
       { email, otp: data.otp, role: TokenRoles.ADMIN },
       {
         onSuccess: () => {
+          setLoggedIn(true);
           showToast("success", "Admin Login successfully");
-          router.replace("/clinic");
+          router.replace(destination);
         },
         onError: (error) => {
           const msg = getAxiosErrorMessage(error);
@@ -108,9 +118,9 @@ function OtpVerificationForm() {
       <div className="w-full flex flex-col items-end justify-center gap-3">
         <CustomButton
           style="primary"
-          text={isCreate ? "Verifying..." : "Verify"}
+          text={isCreate || loggedIn ? "Verifying..." : "Verify"}
           type="submit"
-          loading={isCreate}
+          loading={isCreate || loggedIn}
           className="w-fit py-4 px-20"
         />
         <p className="text-sm text-muted-foreground mt-4">

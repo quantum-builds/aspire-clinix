@@ -2,10 +2,9 @@ import prisma from "@/lib/db";
 import { NextRequest, NextResponse } from "next/server";
 import { createResponse } from "@/utils/createResponse";
 import { DentistRole, ReferralRequestStatus } from "@prisma/client";
-import { getToken } from "next-auth/jwt";
+import { getToken } from "@/lib/authToken";
 import { TokenRoles } from "@/constants/UserRoles";
 import { getPatient } from "@/dentallyHelpers/patient";
-import sendgrid from "@/config/sendgrid-config";
 import buildReferralHtml from "@/constants/referralEmailTemplates";
 import { getPractitioners } from "@/dentallyHelpers/practitioners";
 import { notifyReferralCreated } from "@/notifications/referralNotifications";
@@ -498,7 +497,6 @@ export async function POST(req: NextRequest) {
 export async function GET(req: NextRequest) {
   try {
     const token = await getToken({ req });
-    console.log("Referral GET Token:", token);
 
     if (!token) {
       return createCorsJson(createResponse(false, "Unauthorized", null), {

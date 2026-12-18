@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Input } from "@/components/ui/input";
@@ -46,6 +46,9 @@ function OtpVerificationForm() {
   
 
   const { mutate: verifyOtp, isPending: isVerifying } = loginMutation();
+  // Stays true after a successful login so the button cannot be pressed
+  // again while the page is redirecting.
+  const [loggedIn, setLoggedIn] = useState(false);
     console.log("redirectTo in OtpVerifyForm:", redirectTo);
 
   const {
@@ -73,6 +76,7 @@ function OtpVerificationForm() {
       },
       {
         onSuccess: () => {
+          setLoggedIn(true);
           showToast("success", "Dentist Logged in Successfully");
 
           if (redirectTo?.startsWith("/")) {
@@ -128,9 +132,9 @@ function OtpVerificationForm() {
       <div className="w-full flex flex-col items-end justify-center gap-3">
         <CustomButton
           style="primary"
-          text={isVerifying ? "Verifying..." : "Verify"}
+          text={isVerifying || loggedIn ? "Verifying..." : "Verify"}
           type="submit"
-          loading={isVerifying}
+          loading={isVerifying || loggedIn}
           className="w-fit py-4 px-20"
         />
 

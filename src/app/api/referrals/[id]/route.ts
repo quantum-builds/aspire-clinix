@@ -1,7 +1,7 @@
 import { NextResponse, NextRequest } from "next/server";
 import prisma from "@/lib/db";
 import { isValidCuid } from "@/utils/typeValidUtils";
-import { getToken } from "next-auth/jwt";
+import { getToken } from "@/lib/authToken";
 import { createResponse } from "@/utils/createResponse";
 import { TokenRoles } from "@/constants/UserRoles";
 import { getPatientById } from "@/dentallyHelpers/patient";

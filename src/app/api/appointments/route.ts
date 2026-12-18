@@ -1,7 +1,7 @@
 import { TokenRoles } from "@/constants/UserRoles";
 import { createResponse } from "@/utils/createResponse";
 import prisma from "@/lib/db";
-import { getToken } from "next-auth/jwt";
+import { getToken } from "@/lib/authToken";
 import { NextRequest, NextResponse } from "next/server";
 import { listAppointment } from "@/dentallyHelpers/appointment";
 import {

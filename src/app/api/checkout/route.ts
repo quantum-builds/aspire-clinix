@@ -1,6 +1,7 @@
 import { stripe } from "@/utils/stripe";
 import { createResponse } from "@/utils/createResponse";
-import { getToken } from "next-auth/jwt";
+import { getToken } from "@/lib/authToken";
+import { panelUrl } from "@/lib/panels";
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/db";
 import { getOrCreateStripeCustomer } from "@/lib/stripe/customer";
@@ -192,9 +193,13 @@ export async function POST(req: NextRequest) {
         reason: reason || "Wellness Appointment",
       },
 
-      success_url: `${origin}/patient/appointments/upcoming?session_id={CHECKOUT_SESSION_ID}`,
+      success_url: panelUrl(
+        "patient",
+        "/appointments/upcoming?session_id={CHECKOUT_SESSION_ID}",
+        origin,
+      ),
 
-      cancel_url: `${origin}/patient/plan-selection/wellness-treatments`,
+      cancel_url: panelUrl("wellness", "/wellness-treatments", origin),
     });
 
     console.log("[PAID-BOOKING checkout] Stripe session", {

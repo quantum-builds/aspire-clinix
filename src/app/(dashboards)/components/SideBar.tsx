@@ -5,17 +5,20 @@ import { useState, useEffect } from "react";
 import { ActiveIcon, AspireDarkLogo, BackToWebsiteIcon } from "@/assets";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { usePanelPathname } from "@/hooks/usePanelPathname";
+import type { Panel } from "@/lib/panels";
 import { SidebarPage } from "@/types/common";
 import CustomButton from "./custom-components/CustomButton";
 import { ChartColumn, Stethoscope } from "lucide-react";
 
 interface SideBarProps {
   sideBarContnent: SidebarPage[];
+  panel: Panel;
 }
-export default function Sidebar({ sideBarContnent }: SideBarProps) {
+export default function Sidebar({ sideBarContnent, panel }: SideBarProps) {
 
-  const pathname = usePathname();
+  const pathname = usePanelPathname(panel);
   const router = useRouter();
 
   const [openSection, setOpenSection] = useState<string | null>(null);

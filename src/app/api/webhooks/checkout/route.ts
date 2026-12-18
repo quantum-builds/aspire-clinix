@@ -107,7 +107,7 @@ const handleItemPaymentSuccess = async (
   eventObject: Stripe.Checkout.Session,
 ) => {
   try {
-    console.log("checkout session is ", eventObject);
+    console.log("[checkout webhook] session", eventObject.id);
     const email = eventObject.customer_details?.email;
     if (!email) throw new Error("Customer email not found in session.");
 
